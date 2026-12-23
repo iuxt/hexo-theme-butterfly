@@ -51,7 +51,6 @@ test('comments have no theme surface', () => {
     'layout/includes/page/shuoshuo.pug',
     'layout/includes/rightside.pug',
     'layout/includes/additional-js.pug',
-    'layout/includes/third-party/pjax.pug',
     'scripts/events/init.js',
     'scripts/events/404.js',
     'source/js/utils.js',
@@ -154,7 +153,6 @@ test('removed optional integrations have no theme surface', () => {
     'layout/includes/rightside.pug',
     'source/js/main.js',
     'source/js/utils.js',
-    'source/js/tw_cn.js',
     'source/css/_layout/third-party.styl',
     'plugins.yml'
   ].map(read).join('\n')
@@ -181,6 +179,44 @@ test('removed optional integrations have no theme surface', () => {
     /chat-btn/
   ]
   for (const pattern of removedRuntimePatterns) assert.doesNotMatch(runtime, pattern)
+})
+
+test('removed player, navigation, effects, sharing and other optional components have no theme surface', () => {
+  const removedPaths = [
+    'layout/includes/loading/pace.pug',
+    'layout/includes/post/reward.pug',
+    'layout/includes/third-party/aplayer.pug',
+    'layout/includes/third-party/effect.pug',
+    'layout/includes/third-party/pjax.pug',
+    'layout/includes/third-party/prismjs.pug',
+    'layout/includes/third-party/share',
+    'source/css/_highlight/prismjs',
+    'source/css/_layout/reward.styl',
+    'source/js/tw_cn.js'
+  ]
+  for (const file of removedPaths) {
+    assert.equal(fs.existsSync(path.join(root, file)), false, file)
+  }
+
+  const patterns = [
+    /aplayer|meting|pjax|instantpage|pace_css_url|activate_power_mode|powermode/i,
+    /vanilla-lazyload|lazyLoadInstance|islazyloadPlugin|prismjs|tw_cn|translateFn|translateLink/i,
+    /reward|post_edit|post-edit-link|addtoany|sharejs|social-share|butterfly-extsrc/i,
+    /theme\.translate|theme\.share\b|lazyload\.(native|placeholder|blur)/
+  ]
+  const runtimeFiles = ['_config.yml', 'plugins.yml']
+  for (const directory of ['layout', 'scripts', 'source', 'languages']) {
+    for (const file of fs.readdirSync(path.join(root, directory), { recursive: true })) {
+      if (/\.(pug|js|styl|yml)$/.test(file)) runtimeFiles.push(path.join(directory, file))
+    }
+  }
+
+  for (const file of runtimeFiles) {
+    const source = read(file)
+    for (const pattern of patterns) assert.doesNotMatch(source, pattern, file)
+  }
+  const lazyload = read('scripts/filters/post_lazyload.js')
+  assert.match(lazyload, /loading='lazy'/)
 })
 
 test('Fancybox is the only restored lightbox provider', () => {
@@ -227,10 +263,10 @@ test('Fancybox binds eligible article and dynamic gallery images', () => {
   assert.match(main, /const runLightbox = \(\) =>[\s\S]*#article-container img:not\(\.no-lightbox\)/)
   assert.match(main, /handleRenderComplete[\s\S]*btf\.loadLightbox\(container\.querySelectorAll\('img:not\(\.no-lightbox\)'\)\)/)
   assert.match(main, /addJustifiedGallery\(document\.querySelectorAll\('#article-container \.gallery-container'\)\)\r?\n\s+runLightbox\(\)/)
-  assert.match(main, /const refreshFn = \(\) => \{[\s\S]*?\r?\n\s+forPostFn\(\)\r?\n\s+openMobileMenu\(\)/)
-  assert.match(main, /btf\.addGlobalFn\('pjaxComplete', refreshFn, 'refreshFn'\)/)
+  assert.match(main, /const initPage = \(\) => \{[\s\S]*?\r?\n\s+forPostFn\(\)\r?\n\s+openMobileMenu\(\)/)
+  assert.match(main, /\n  initPage\(\)/)
   assert.match(main, /window\.addEventListener\('hexo-blog-decrypt', e => \{\r?\n\s+forPostFn\(\)/)
-  assert.match(shuoshuo, /window\.lazyLoadInstance[\s\S]*btf\.loadLightbox\(document\.querySelectorAll\('#article-container img:not\(\.no-lightbox\)'\)\)/)
+  assert.match(shuoshuo, /container\.innerHTML = content[\s\S]*btf\.loadLightbox\(document\.querySelectorAll\('#article-container img:not\(\.no-lightbox\)'\)\)/)
 
   for (const source of [galleryTag, flinkTag, flinkPage, shuoshuo]) {
     assert.match(source, /no-lightbox/)

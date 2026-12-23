@@ -206,26 +206,6 @@ post_copyright:
   license: CC BY-NC-SA 4.0
   license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-# Sponsor/reward
-reward:
-  enable: false
-  text:
-  QR_code:
-    # - img: /img/wechat.jpg
-    #   link:
-    #   text: wechat
-    # - img: /img/alipay.jpg
-    #   link:
-    #   text: alipay
-
-# Post edit
-# Easily browse and edit blog source code online.
-post_edit:
-  enable: false
-  # url: https://github.com/user-name/repo-name/edit/branch-name/subdirectory-name/
-  # For example: https://github.com/iuxt/butterfly.js.org/edit/main/source/
-  url:
-
 # Related Articles
 related_post:
   enable: true
@@ -354,20 +334,6 @@ aside:
 # The distance between the bottom right button and the bottom (default unit: px)
 rightside_bottom:
 
-# Conversion between Traditional and Simplified Chinese
-translate:
-  enable: false
-  # The text of a button
-  default: 繁
-  # the language of website (1 - Traditional Chinese/ 2 - Simplified Chinese）
-  defaultEncoding: 2
-  # Time delay
-  translateDelay: 0
-  # The text of the button when the language is Simplified Chinese
-  msgToTraditionalChinese: '繁'
-  # The text of the button when the language is Traditional Chinese
-  msgToSimplifiedChinese: '簡'
-
 # Read Mode
 readmode: true
 
@@ -389,11 +355,11 @@ darkmode:
 rightside_scroll_percent: false
 
 # Don't modify the following settings unless you know how they work
-# Choose: readmode,translate,darkmode,hideAside,toc
+# Choose: readmode,darkmode,hideAside,toc
 # Don't repeat the same value
 rightside_item_order:
   enable: false
-  # Default: readmode,translate,darkmode,hideAside
+  # Default: readmode,darkmode,hideAside
   hide:
   # Default: toc
   show:
@@ -475,25 +441,6 @@ search:
     CDN:
 
 # --------------------------------------
-# Share System
-# --------------------------------------
-
-share:
-  # Choose: sharejs / addtoany
-  # Leave it empty if you don't need share
-  use: sharejs
-
-  # Share.js
-  # https://github.com/overtrue/share.js
-  sharejs:
-    sites: facebook,x,wechat,weibo,qq
-
-  # AddToAny
-  # https://www.addtoany.com/
-  addtoany:
-    item: facebook,x,wechat,sina_weibo,facebook_messenger,email,copy_link
-
-# --------------------------------------
 # Beautify / Effect
 # --------------------------------------
 
@@ -538,12 +485,6 @@ mask:
 # Loading Animation
 preloader:
   enable: false
-  # source
-  # 1. fullpage-loading
-  # 2. pace (progress bar)
-  source: 1
-  # pace theme (see https://codebyzach.github.io/pace/)
-  pace_css_url:
 
 # Page Transition
 enter_transitions: true
@@ -580,14 +521,6 @@ hr_icon:
   # The unicode value of Font Awesome icon, such as '\3423'
   icon:
   icon_top:
-
-# Typewriter Effect
-# https://github.com/disjukr/activate-power-mode
-activate_power_mode:
-  enable: false
-  colorful: true
-  shake: true
-  mobile: false
 
 # --------------------------------------
 # Tag Plugins settings
@@ -635,32 +568,11 @@ note:
 # Other Settings
 # --------------------------------------
 
-# https://github.com/MoOx/pjax
-pjax:
-  enable: false
-  # Exclude the specified pages from pjax, such as '/music/'
-  exclude:
-    # - /xxxxxx/
-
-# Inject the css and script (aplayer/meting)
-aplayerInject:
-  enable: false
-  per_page: true
-
-# Instant.page
-# https://instant.page/
-instantpage: false
-
-# Lazyload
-# https://github.com/verlok/vanilla-lazyload
+# Browser native image lazy loading
 lazyload:
   enable: false
-  # Use browser's native lazyload instead of vanilla-lazyload
-  native: false
   # Specify the field to use lazyload (site or post)
   field: site
-  placeholder:
-  blur: false
 
 # PWA
 # See https://github.com/JLHwung/hexo-offline
@@ -711,7 +623,7 @@ CDN:
   # The CDN provider for internal and third-party scripts
   # Options for both: local/jsdelivr/unpkg/cdnjs/custom
   # Note: Dev version can only use 'local' for internal scripts
-  # Note: When setting third-party scripts to 'local', you need to install hexo-butterfly-extjs
+  # A local provider requires the site to generate assets from the installed npm packages
   internal_provider: local
   third_party_provider: jsdelivr
 
@@ -723,28 +635,15 @@ CDN:
   custom_format:
 
   option:
-    # activate_power_mode:
-    # aplayer_css:
-    # aplayer_js:
     # blueimp_md5:
     # egjs_infinitegrid:
     # fontawesome:
-    # instantpage:
     # katex:
     # katex_copytex:
-    # lazyload:
     # local_search:
     # main:
     # main_css:
     # mathjax:
     # mermaid:
-    # meting_js:
-    # prismjs_autoloader:
-    # prismjs_js:
-    # prismjs_lineNumber_js:
-    # pjax:
-    # sharejs:
-    # sharejs_css:
-    # translate:
     # typed:
     # utils:

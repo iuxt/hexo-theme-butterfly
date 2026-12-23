@@ -25,7 +25,6 @@ post:
     copyright_content: '本博客所有文章除特别声明外，均采用
       <a href="%s" target="_blank">%s</a> 许可协议。转载请注明来源 <a href="%s" target="_blank">%s</a>！'
   recommend: 相关推荐
-  edit: 编辑
   back_to_home: 返回首页
 
 search:
@@ -69,12 +68,9 @@ date_suffix:
   day: 天前
   month: 个月前
 
-donate: 赞助
-share: 分享
 
 rightside:
   readmode_title: 阅读模式
-  translate_title: 简繁转换
   night_mode_title: 日间和夜间模式切换
   back_to_top: 回到顶部
   toc: 目录

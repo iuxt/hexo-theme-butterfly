@@ -96,15 +96,6 @@ module.exports = {
     license: 'CC BY-NC-SA 4.0',
     license_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/'
   },
-  reward: {
-    enable: false,
-    text: null,
-    QR_code: null
-  },
-  post_edit: {
-    enable: false,
-    url: null
-  },
   related_post: {
     enable: true,
     limit: 6,
@@ -200,14 +191,6 @@ module.exports = {
     }
   },
   rightside_bottom: null,
-  translate: {
-    enable: false,
-    default: '繁',
-    defaultEncoding: 2,
-    translateDelay: 0,
-    msgToTraditionalChinese: '繁',
-    msgToSimplifiedChinese: '簡'
-  },
   readmode: true,
   darkmode: {
     enable: true,
@@ -262,15 +245,6 @@ module.exports = {
       CDN: null
     }
   },
-  share: {
-    use: 'sharejs',
-    sharejs: {
-      sites: 'facebook,x,wechat,weibo,qq'
-    },
-    addtoany: {
-      item: 'facebook,x,wechat,sina_weibo,facebook_messenger,email,copy_link'
-    }
-  },
   category_ui: null,
   tag_ui: null,
   rounded_corners_ui: true,
@@ -280,9 +254,7 @@ module.exports = {
     footer: true
   },
   preloader: {
-    enable: false,
-    source: 1,
-    pace_css_url: null
+    enable: false
   },
   enter_transitions: true,
   display_mode: 'light',
@@ -307,12 +279,6 @@ module.exports = {
     icon: null,
     icon_top: null
   },
-  activate_power_mode: {
-    enable: false,
-    colorful: true,
-    shake: true,
-    mobile: false
-  },
   series: {
     enable: false,
     orderBy: 'title',
@@ -335,21 +301,9 @@ module.exports = {
     border_radius: 3,
     light_bg_offset: 0
   },
-  pjax: {
-    enable: false,
-    exclude: null
-  },
-  aplayerInject: {
-    enable: false,
-    per_page: true
-  },
-  instantpage: false,
   lazyload: {
     enable: false,
-    native: false,
-    field: 'site',
-    placeholder: null,
-    blur: false
+    field: 'site'
   },
   pwa: {
     enable: false,

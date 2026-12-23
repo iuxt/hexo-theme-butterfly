@@ -24,7 +24,6 @@ post:
     copyright_notice: Copyright Notice
     copyright_content: 'All articles on this blog are licensed under <a href="%s">%s</a> unless otherwise stated.'
   recommend: Related Articles
-  edit: Edit
   back_to_home: Back to Home
 
 search:
@@ -68,12 +67,9 @@ date_suffix:
   day: days ago
   month: months ago
 
-donate: Sponsor
-share: Share
 
 rightside:
   readmode_title: Reading Mode
-  translate_title: Toggle Between Traditional and Simplified Chinese
   night_mode_title: Toggle Between Light and Dark Mode
   back_to_top: Back to Top
   toc: Table of Contents

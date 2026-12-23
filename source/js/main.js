@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const $scrollDownEle = document.getElementById('scroll-down')
-    $scrollDownEle && btf.addEventListenerPjax($scrollDownEle, 'click', handleScrollToDest)
+    $scrollDownEle && $scrollDownEle.addEventListener('click', handleScrollToDest)
   }
 
   /**
@@ -62,7 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const isHighlightShrink = GLOBAL_CONFIG_SITE.isHighlightShrink
     const isShowTool = highlightCopy || highlightLang || isHighlightShrink !== undefined || highlightFullpage || highlightMacStyle
     const isNotHighlightJs = plugin !== 'highlight.js'
-    const isPrismjs = plugin === 'prismjs'
     const $figureHighlight = isNotHighlightJs
       ? Array.from(document.querySelectorAll('code[class*="language-"]')).map(code => code.parentElement)
       : document.querySelectorAll('figure.highlight')
@@ -200,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const hlTools = document.createElement('div')
         hlTools.className = `highlight-tools ${highlightShrinkClass}`
         hlTools.innerHTML = highlightMacStyleEle + highlightShrinkEle + lang + highlightCopyEle + highlightFullpageEle
-        btf.addEventListenerPjax(hlTools, 'click', highlightToolsFn)
+        hlTools.addEventListener('click', highlightToolsFn)
         fragment.appendChild(hlTools)
       }
 
@@ -208,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ele = document.createElement('div')
         ele.className = 'code-expand-btn'
         ele.innerHTML = '<i class="fas fa-angle-double-down"></i>'
-        btf.addEventListenerPjax(ele, 'click', expandCode)
+        ele.addEventListener('click', expandCode)
         fragment.appendChild(ele)
       }
 
@@ -218,8 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $figureHighlight.forEach(item => {
       let langName = ''
       if (isNotHighlightJs) {
-        const newClassName = isPrismjs ? 'prismjs' : 'default'
-        btf.wrap(item, 'figure', { class: `highlight ${newClassName}` })
+        btf.wrap(item, 'figure', { class: 'highlight default' })
       }
 
       if (!highlightLang) {
@@ -228,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (isNotHighlightJs) {
-        langName = isPrismjs ? item.getAttribute('data-language') || 'Code' : item.querySelector('code').getAttribute('class').replace('language-', '')
+        langName = item.querySelector('code').getAttribute('class').replace('language-', '')
       } else {
         langName = item.getAttribute('class').split(' ')[1]
         if (langName === 'plain' || langName === undefined) langName = 'Code'
@@ -375,8 +373,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ig.on('requestAppend', handleRequestAppend)
       ig.renderItems()
     }
-
-    btf.addGlobalFn('pjaxSendOnce', () => ig.destroy())
   }
 
   const addJustifiedGallery = async (elements, tabs = false) => {
@@ -492,7 +488,7 @@ document.addEventListener('DOMContentLoaded', () => {
       checkDocumentHeight()
     }, 300)
 
-    btf.addEventListenerPjax(window, 'scroll', scrollTask, { passive: true })
+    window.addEventListener('scroll', scrollTask, { passive: true })
   }
 
   /**
@@ -526,7 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      btf.addEventListenerPjax($cardToc, 'click', tocItemClickFn)
+      $cardToc.addEventListener('click', tocItemClickFn)
 
       autoScrollToc = item => {
         const sidebarHeight = $cardToc.clientHeight
@@ -560,7 +556,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     updateHeaderPositions()
-    btf.addEventListenerPjax(window, 'resize', btf.throttle(updateHeaderPositions, 200))
+    window.addEventListener('resize', btf.throttle(updateHeaderPositions, 200))
 
     const findHeadPosition = top => {
       if (top === 0) return false
@@ -613,7 +609,7 @@ document.addEventListener('DOMContentLoaded', () => {
       findHeadPosition(currentTop)
     }, 100)
 
-    btf.addEventListenerPjax(window, 'scroll', tocScrollFn, { passive: true })
+    window.addEventListener('scroll', tocScrollFn, { passive: true })
   }
 
   const handleThemeChange = mode => {
@@ -696,9 +692,6 @@ document.addEventListener('DOMContentLoaded', () => {
       tocEle.addEventListener('transitionend', () => {
         tocEle.style.cssText = ''
       }, { once: true })
-    },
-    translateLink: () => { // switch between traditional and simplified chinese
-      window.translateFn.translatePage()
     }
   }
 
@@ -730,7 +723,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const openMobileMenu = () => {
     const toggleMenu = document.getElementById('toggle-menu')
     if (!toggleMenu) return
-    btf.addEventListenerPjax(toggleMenu, 'click', () => { sidebarFn.open() })
+    toggleMenu.addEventListener('click', () => { sidebarFn.open() })
   }
 
   /**
@@ -835,8 +828,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     navTabsElements.forEach(tabElement => {
-      btf.addEventListenerPjax(tabElement.firstElementChild, 'click', handleNavClick)
-      btf.addEventListenerPjax(tabElement.lastElementChild, 'click', handleToTopClick(tabElement))
+      tabElement.firstElementChild.addEventListener('click', handleNavClick)
+      tabElement.lastElementChild.addEventListener('click', handleToTopClick(tabElement))
     })
   }
 
@@ -851,7 +844,7 @@ document.addEventListener('DOMContentLoaded', () => {
         target.parentNode.classList.toggle('expand')
       }
     }
-    btf.addEventListenerPjax(cardCategory, 'click', handleToggleBtn, true)
+    cardCategory.addEventListener('click', handleToggleBtn, true)
   }
 
   const addPostOutdateNotice = () => {
@@ -864,18 +857,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ele.textContent = `${messagePrev} ${diffDay} ${messageNext}`
       ele.hidden = false
     }
-  }
-
-  const lazyloadImg = () => {
-    window.lazyLoadInstance = new LazyLoad({
-      elements_selector: 'img',
-      threshold: 0,
-      data_src: 'lazy-src'
-    })
-
-    btf.addGlobalFn('pjaxComplete', () => {
-      window.lazyLoadInstance.update()
-    }, 'lazyload')
   }
 
   const relativeDate = selector => {
@@ -896,13 +877,12 @@ document.addEventListener('DOMContentLoaded', () => {
         useResizeObserver: true
       })
       masonryItem.renderItems()
-      btf.addGlobalFn('pjaxCompleteOnce', () => { masonryItem.destroy() }, 'removeJustifiedIndexPostUI')
     }
 
     typeof InfiniteGrid === 'function' ? init() : btf.getScript(`${GLOBAL_CONFIG.infinitegrid.js}`).then(init)
   }
 
-  const unRefreshFn = () => {
+  const initGlobalEvents = () => {
     window.addEventListener('resize', () => {
       adjustMenu(false)
       mobileSidebarOpen && btf.isHidden(document.getElementById('toggle-menu')) && sidebarFn.close()
@@ -912,7 +892,6 @@ document.addEventListener('DOMContentLoaded', () => {
     menuMask && menuMask.addEventListener('click', () => { sidebarFn.close() })
 
     clickFnOfSubMenu()
-    GLOBAL_CONFIG.islazyloadPlugin && lazyloadImg()
     GLOBAL_CONFIG.copyright !== undefined && addCopyright()
 
     if (GLOBAL_CONFIG.autoDarkmode) {
@@ -934,7 +913,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tabsFn()
   }
 
-  const refreshFn = () => {
+  const initPage = () => {
     initAdjust()
     justifiedIndexPostUI()
 
@@ -955,15 +934,13 @@ document.addEventListener('DOMContentLoaded', () => {
     openMobileMenu()
   }
 
-  btf.addGlobalFn('pjaxComplete', refreshFn, 'refreshFn')
-  refreshFn()
-  unRefreshFn()
+  initPage()
+  initGlobalEvents()
 
   // 處理 hexo-blog-encrypt 事件
   window.addEventListener('hexo-blog-decrypt', e => {
     forPostFn()
-    window.translateFn.translateInitialization()
-    Object.values(window.globalFn.encrypt).forEach(fn => {
+    Object.values(window.globalFn?.encrypt || {}).forEach(fn => {
       fn()
     })
   })

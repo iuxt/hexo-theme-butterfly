@@ -319,7 +319,6 @@ window.addEventListener('load', () => {
     const hasResults = resultItems.length > 0
     toggleResultsVisibility(hasResults)
 
-    window.pjax && window.pjax.refresh(container)
   }
 
   // Render pagination
@@ -519,7 +518,7 @@ window.addEventListener('load', () => {
   }
 
   const searchClickFn = () => {
-    btf.addEventListenerPjax(document.querySelector('#search-button > .search'), 'click', openSearch)
+    document.querySelector('#search-button > .search').addEventListener('click', openSearch)
   }
 
   const searchFnOnce = () => {
@@ -558,10 +557,4 @@ window.addEventListener('load', () => {
   searchClickFn()
   searchFnOnce()
 
-  // pjax
-  window.addEventListener('pjax:complete', () => {
-    !btf.isHidden($searchMask) && closeSearch()
-    localSearch.highlightSearchWords(document.getElementById('article-container'))
-    searchClickFn()
-  })
 })

@@ -56,10 +56,6 @@
         window.addEventListener('resize', fixSafariHeight)
       }
 
-      const bindSearchButton = () => {
-        btf.addEventListenerPjax(document.querySelector('#search-button > .search'), 'click', openSearch)
-      }
-
       form.addEventListener('submit', event => {
         event.preventDefault()
         const keywords = input.value.trim()
@@ -71,10 +67,5 @@
 
       searchRoot.querySelector('.search-close-button').addEventListener('click', closeSearch)
       searchMask.addEventListener('click', closeSearch)
-      bindSearchButton()
-
-      window.addEventListener('pjax:complete', () => {
-        !btf.isHidden(searchMask) && closeSearch()
-        bindSearchButton()
-      })
+      document.querySelector('#search-button > .search').addEventListener('click', openSearch)
     })()

@@ -11,6 +11,7 @@
             return str.replace(/[\p{P}\p{S}]/gu, "-")
           }
 
+          const imageLoading = !{theme.lazyload.enable && theme.lazyload.field === 'site'} ? ' loading="lazy"' : ''
           let result = ""
           const add = (str) => {
             for(let i = 0; i < str.length; i++){
@@ -28,7 +29,7 @@
                   <div class="flink-list-item">
                     <a href="${lists[j].link}" title="${lists[j].name}" target="_blank">
                       <div class="flink-item-icon">
-                        <img class="no-lightbox" src="${lists[j].avatar}" onerror='this.onerror=null;this.src="!{url_for(theme.error_img.flink)}"' alt="${lists[j].name}" />
+                        <img${imageLoading} class="no-lightbox" src="${lists[j].avatar}" onerror='this.onerror=null;this.src="!{url_for(theme.error_img.flink)}"' alt="${lists[j].name}" />
                       </div>
                       <div class="flink-item-name">${lists[j].name}</div>
                       <div class="flink-item-desc" title="${lists[j].descr}">${lists[j].descr}</div>
@@ -40,7 +41,6 @@
             }
 
             document.querySelector(".flink").insertAdjacentHTML("afterbegin", result)
-            window.lazyLoadInstance && window.lazyLoadInstance.update()
           }
 
           const linkData = !{JSON.stringify(linkData)}

@@ -24,11 +24,6 @@ hexo.extend.filter.register('before_generate', () => {
       file: 'js/utils.js',
       version
     },
-    translate: {
-      name: 'hexo-theme-butterfly',
-      file: 'js/tw_cn.js',
-      version
-    },
     local_search: {
       name: 'hexo-theme-butterfly',
       file: 'js/search/local-search.js',

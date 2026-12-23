@@ -15,7 +15,7 @@
     if !page.shuoshuo_url
       script(type='application/json' id='shuoshuo-data')!= safeJSON(localDate)
 
-    - const { enable, native, placeholder, field } = theme.lazyload
+    - const { enable, field } = theme.lazyload
     script.
       (() => {
         const limitConfig = !{ JSON.stringify(page.limit || {}) }
@@ -54,9 +54,7 @@
         const addLazyload = str => {
           const config = {
             enable: !{Boolean(enable)},
-            native: !{Boolean(native)},
             field: '!{field}',
-            placeholder: '!{url_for(placeholder)}',
           }
 
           if (!config.enable || config.field !== 'site') return str
@@ -64,20 +62,7 @@
           const doc = parser.parseFromString(str, 'text/html')
           const images = doc.querySelectorAll('img')
 
-          images.forEach(img => {
-            if (config.native) {
-              img.setAttribute('loading', 'lazy')
-            } else {
-              const src = img.getAttribute('src')
-              img.setAttribute('data-lazy-src', src)
-
-              if (config.placeholder) {
-                img.setAttribute('src', config.placeholder)
-              } else {
-                img.removeAttribute('src')
-              }
-            }
-          })
+          images.forEach(img => img.setAttribute('loading', 'lazy'))
           return doc.body.innerHTML
         }
 
@@ -115,7 +100,6 @@
           const container = document.getElementById('article-container')
           container.innerHTML = content
 
-          window.lazyLoadInstance && window.lazyLoadInstance.update()
           btf.loadLightbox(document.querySelectorAll('#article-container img:not(.no-lightbox)'))
         }
 
@@ -282,5 +266,5 @@
           }
         };
 
-        window.pjax ? loadShuoshuo() : window.addEventListener('load', loadShuoshuo)
+        window.addEventListener('load', loadShuoshuo)
       })()

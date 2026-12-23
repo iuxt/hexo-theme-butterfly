@@ -1,7 +1,7 @@
 'use strict'
 
 hexo.extend.helper.register('inject_head_js', function () {
-  const { darkmode, aside, pjax } = this.theme
+  const { darkmode, aside } = this.theme
   const start = darkmode.start || 6
   const end = darkmode.end || 18
   const { theme_color: themeColor } = hexo.theme.config
@@ -52,7 +52,6 @@ hexo.extend.helper.register('inject_head_js', function () {
         document.head.appendChild(link)
       }),
       addGlobalFn: (key, fn, name = false, parent = window) => {
-        if (!${pjax.enable} && key.startsWith('pjax')) return
         const globalFn = parent.globalFn || {}
         globalFn[key] = globalFn[key] || {}
         globalFn[key][name || Object.keys(globalFn[key]).length] = fn

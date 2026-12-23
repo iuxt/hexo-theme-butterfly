@@ -28,12 +28,6 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
               requestAnimationFrame(() => webBgDiv.classList.add('bg-animation'))
             }
 
-            document.addEventListener('pjax:send', () => {
-              webBgDiv.style = ''
-              webBgDiv.classList.remove('bg-animation')
-            })
-
-            document.addEventListener('pjax:complete', setRandomBg)
             document.addEventListener('DOMContentLoaded', setRandomBg)
           })()
 

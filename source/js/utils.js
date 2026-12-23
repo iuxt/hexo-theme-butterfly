@@ -234,24 +234,7 @@
         const scrollPercent = (currentTop - headerHeight) / contentMath
         return Math.max(0, Math.min(100, Math.round(scrollPercent * 100)))
       }
-    })(),
-
-    addEventListenerPjax: (ele, event, fn, option = false) => {
-      ele.addEventListener(event, fn, option)
-      btf.addGlobalFn('pjaxSendOnce', () => {
-        ele.removeEventListener(event, fn, option)
-      })
-    },
-
-    removeGlobalFnEvent: (key, parent = window) => {
-      const globalFn = parent.globalFn || {}
-      const keyObj = globalFn[key]
-      if (!keyObj) return
-
-      Object.keys(keyObj).forEach(i => keyObj[i]())
-
-      delete globalFn[key]
-    }
+    })()
   }
 
   window.btf = { ...window.btf, ...btfFn }

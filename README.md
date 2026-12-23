@@ -85,35 +85,27 @@ npm install hexo-renderer-pug hexo-renderer-stylus --save
 - [x] **Word Count** - Display article word count and reading time
 - [x] **Related Articles** - Smart recommendation of related content
 - [x] **Outdated Reminder** - Automatic article update status alerts
-- [x] **Traditional/Simplified Chinese** - Support for Traditional and Simplified Chinese switching
 - [x] **Tag Plugins** - Rich tag plugin support
 
 ### 🔍 Search & Navigation
 - [x] **Search Options** - Local Search / Google Site Search
 - [x] **Built-in 404** - Beautiful 404 error page
-- [x] **Pjax Support** - Smooth page transition experience
 
 ### 🎨 Code Display
 - [x] **Syntax Highlighting** - Built-in multiple themes (darker/pale night/light/ocean)
 - [x] **Code Features** - Language display/fold expand/copy button/auto-wrap
 - [x] **Math Formulas** - Support for Mathjax and Katex
 
-### 💬 Social Interaction
-- [x] **Share Features** - Sharejs/Addtoany sharing components
-
 ### 🎪 Visual Effects
-- [x] **Typing Effects** - activate_power_mode animations
-- [x] **Loading Animations** - Preloader and pace.js progress bars
-- [x] **Lazy Loading** - Image lazy loading optimization
+- [x] **Loading Animations** - Full-page preloader
+- [x] **Lazy Loading** - Browser-native image lazy loading
 
 ### 🛠️ Advanced Features
 - [x] **PWA Support** - Progressive Web App
 - [x] **Copy Protection** - Disable text copying/copyright info append
 - [x] **Theme Customization** - Custom site color schemes
 - [x] **Chart Support** - Mermaid flowcharts
-- [x] **Music Player** - APlayer/Meting music playback
 - [x] **Article Series** - Series article organization
-- [x] **Instantpage** - Page preloading acceleration
 
 ## 🤝 Contributors
 

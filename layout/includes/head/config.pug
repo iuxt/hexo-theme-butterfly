@@ -19,16 +19,6 @@
     })
   }
 
-  let translate = 'undefined'
-  if (theme.translate && theme.translate.enable){
-    translate = JSON.stringify({
-      defaultEncoding: theme.translate.defaultEncoding,
-      translateDelay: theme.translate.translateDelay,
-      msgToTraditionalChinese: theme.translate.msgToTraditionalChinese,
-      msgToSimplifiedChinese: theme.translate.msgToSimplifiedChinese
-    })
-  }
-
   let copyright = 'undefined'
   if (theme.copy.enable && theme.copy.copyright.enable){
     copyright = JSON.stringify({
@@ -42,7 +32,7 @@
     })
   }
 
-  let highlightProvider = config.syntax_highlighter || (config.highlight.enable ? 'highlight.js' : config.prismjs.enable ? 'prismjs' : null)
+  let highlightProvider = config.syntax_highlighter || (config.highlight.enable ? 'highlight.js' : null)
   const { copy, language, height_limit, fullpage, macStyle, shrink } = theme.code_blocks
   let highlight = JSON.stringify({
     plugin: highlightProvider,
@@ -57,7 +47,6 @@ script.
   const GLOBAL_CONFIG = {
     root: '!{config.root}',
     localSearch: !{localSearch},
-    translate: !{translate},
     highlight: !{highlight},
     copy: {
       success: '!{_p("copy.success")}',
@@ -83,7 +72,6 @@ script.
       buttonText: '!{_p("load_more")}'
     },
     isPhotoFigcaption: !{theme.photofigcaption},
-    islazyloadPlugin: !{theme.lazyload.enable && !theme.lazyload.native},
     isAnchor: !{theme.anchor.auto_update || false},
     percent: {
       toc: !{theme.toc.scroll_percent},

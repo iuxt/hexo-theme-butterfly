@@ -28,7 +28,6 @@
   --text-highlight-color: $text-highlight-color
   --blockquote-color: $blockquote-color
   --blockquote-bg: $blockquote-background-color
-  --reward-pop: $reward-pop-up-bg
   --toc-link-color: $toc-link-color
   --card-box-shadow: 0 3px 8px 6px rgba(7, 17, 27, .05)
   --card-hover-box-shadow: 0 3px 8px 6px rgba(7, 17, 27, .09)
@@ -247,15 +246,6 @@ img
   &[src=''],
   &:not([src])
     opacity: 0
-
-// lazyload blur
-if hexo-config('lazyload.enable') && hexo-config('lazyload.blur') && !hexo-config('lazyload.placeholder')
-  img
-    &[data-lazy-src]:not(.loaded)
-      filter: blur(8px) brightness(1)
-
-    &[data-lazy-src].error
-      filter: none
 
 .img-alt
   margin: -10px 0 10px

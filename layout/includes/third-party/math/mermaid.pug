@@ -120,7 +120,7 @@ script.
       wrap.__mermaidCurViewBox = initVb.slice()
       setSvgViewBox(svg, initVb)
 
-      // Avoid binding multiple times on themeChange/pjax
+      // Avoid binding multiple times on themeChange
       if (wrap.__mermaidGestureBound) return
       wrap.__mermaidGestureBound = true
 
@@ -265,7 +265,7 @@ script.
       ele.forEach((item, index) => {
         const mermaidSrc = item.firstElementChild
 
-        // Clear old render (themeChange/pjax will rerun)
+        // Clear old render (themeChange will rerun)
         const oldSvg = item.querySelector('svg')
         if (oldSvg) oldSvg.remove()
         item.__mermaidGestureBound = false
@@ -319,5 +319,5 @@ script.
     }
 
     btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
-    window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+    document.addEventListener('DOMContentLoaded', loadMermaid)
   })()

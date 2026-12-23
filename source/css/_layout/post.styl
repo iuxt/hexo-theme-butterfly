@@ -157,12 +157,7 @@ beautify()
         beautify()
 
 #post
-  .tag_share
-    &:after
-      display: block
-      clear: both
-      content: ''
-
+  .post-tags
     .post-meta
       &__tag-list
         display: inline-block
@@ -181,22 +176,6 @@ beautify()
         &:hover
           background: $light-blue
           color: var(--white)
-
-    .post-share
-      display: inline-block
-      float: right
-      margin: 8px 0 0
-      width: fit-content
-
-      .social-share
-        font-size: .85em
-
-        .social-share-icon
-          margin: 0 4px
-          width: w = 1.85em
-          height: w
-          font-size: 1.2em
-          line-height: w
 
   .post-copyright
     position: relative
