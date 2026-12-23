@@ -28,6 +28,9 @@
     "hexo-util": "^4.0.0",
     "moment-timezone": "^0.6.0"
   },
+  "devDependencies": {
+    "jsdom": "25.0.1"
+  },
   "homepage": "https://butterfly.js.org/",
   "author": "Jerry <my@crazywong.com>",
   "license": "Apache-2.0"

@@ -517,6 +517,41 @@ document.addEventListener('DOMContentLoaded', () => {
   /**
   * toc,anchor
   */
+  const getHeadingId = link => {
+    const hash = link.hash.slice(1)
+    try { return decodeURIComponent(hash) } catch { return hash }
+  }
+
+  const revealTabTarget = target => {
+    const panels = []
+    const selector = '#article-container .tabs > .tab-contents > .tab-item-content'
+    for (let panel = target.closest(selector); panel; panel = panel.parentElement.closest(selector)) {
+      panels.unshift(panel)
+    }
+    if (!panels.length) return false
+
+    // Reveal outer panels first so nested galleries can measure their layout.
+    for (const panel of panels) {
+      if (panel.classList.contains('active')) continue
+      const contents = panel.parentElement
+      activateTab(contents.previousElementSibling, [...contents.children].indexOf(panel))
+    }
+
+    // Both entrance animations translate the heading away from its final position.
+    for (const element of [target.closest('#content-inner'), ...panels]) {
+      element?.getAnimations?.().forEach(animation => {
+        if (animation.animationName === 'bottom-top' || animation.animationName === 'tabshow') animation.finish()
+      })
+    }
+    return true
+  }
+
+  const revealHashTarget = () => {
+    if (!window.location.hash) return
+    const target = document.getElementById(getHeadingId(window.location))
+    if (target && revealTabTarget(target)) target.scrollIntoView()
+  }
+
   let cleanupToc = () => {}
   const scrollFnToDo = () => {
     cleanupToc()
@@ -527,10 +562,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!($article && (isToc || isAnchor))) return
 
     let $tocLink, $cardToc, autoScrollToc, $tocPercentage, isExpand
-    const getHeadingId = link => {
-      const hash = link.hash.slice(1)
-      try { return decodeURIComponent(hash) } catch { return hash }
-    }
 
     if (isToc) {
       const $cardTocLayout = document.getElementById('card-toc')
@@ -547,6 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const heading = document.getElementById(getHeadingId(target))
         if (!heading) return
         e.preventDefault()
+        revealTabTarget(heading)
         btf.scrollToDest(btf.getEleTop(heading), 300)
         if (window.innerWidth < 900) {
           $cardTocLayout.classList.remove('open')
@@ -848,27 +880,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { once: true }))
   }
 
+  const activateTab = (nav, index) => {
+    const buttons = [...nav.children]
+    const panels = [...nav.nextElementSibling.children]
+    if (!buttons[index] || !panels[index]) return
+
+    buttons.forEach((button, i) => button.classList.toggle('active', i === index))
+    nav.classList.remove('no-default')
+    panels.forEach((panel, i) => panel.classList.toggle('active', i === index))
+    addJustifiedGallery(panels[index].querySelectorAll('.gallery-container'), true)
+  }
+
   const tabsFn = () => {
     const navTabsElements = document.querySelectorAll('#article-container .tabs')
     if (!navTabsElements.length) return
 
-    const setActiveClass = (elements, activeIndex) => {
-      elements.forEach((el, index) => {
-        el.classList.toggle('active', index === activeIndex)
-      })
-    }
-
     const handleNavClick = e => {
       const target = e.target.closest('button')
       if (!target || target.classList.contains('active')) return
-
-      const navItems = [...e.currentTarget.children]
-      const tabContents = [...e.currentTarget.nextElementSibling.children]
-      const indexOfButton = navItems.indexOf(target)
-      setActiveClass(navItems, indexOfButton)
-      e.currentTarget.classList.remove('no-default')
-      setActiveClass(tabContents, indexOfButton)
-      addJustifiedGallery(tabContents[indexOfButton].querySelectorAll('.gallery-container'), true)
+      activateTab(e.currentTarget, [...e.currentTarget.children].indexOf(target))
     }
 
     const handleToTopClick = tabElement => e => {
@@ -933,6 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const initGlobalEvents = () => {
+    window.addEventListener('hashchange', revealHashTarget)
     window.addEventListener('resize', () => {
       adjustMenu(false)
       mobileSidebarOpen && btf.isHidden(document.getElementById('toggle-menu')) && sidebarFn.close()
@@ -956,10 +987,11 @@ document.addEventListener('DOMContentLoaded', () => {
     addPhotoFigcaption()
     addJustifiedGallery(document.querySelectorAll('#article-container .gallery-container'))
     runLightbox()
-    scrollFnToDo()
     addTableWrap()
     clickFnOfTagHide()
     tabsFn()
+    revealHashTarget()
+    scrollFnToDo()
   }
 
   const initPage = () => {
