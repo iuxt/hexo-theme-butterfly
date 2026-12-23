@@ -20,7 +20,7 @@ wordWrap = $highlight_enable && !$highlight_line_number && hexo-config('code_blo
   --hltools-bg: lighten(#121212, 3)
   --hltools-color: #90a4ae
   --hlnumber-bg: lighten(#121212, 2)
-  --hlnumber-color: alpha(#FFFFFF, .4)
+  --hlnumber-color: alpha(#FFFFFF, .58)
   --hlscrollbar-bg: lighten(#121212, 5)
   --hlexpand-bg: linear-gradient(180deg, rgba(lighten(#121212, 2), .6), rgba(lighten(#121212, 2), .9))
 
@@ -57,7 +57,13 @@ $code-block
   code
     padding: 2px 5px
     background: $code-background
-    color: $code-foreground
+    if $highlight_theme == 'light' && !hexo-config('theme_color.code_foreground')
+      color: #AE3441
+
+      [data-theme='dark'] &
+        color: #FF929D
+    else
+      color: $code-foreground
 
   pre
     @extend $code-block

@@ -2,6 +2,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let headerContentWidth, $nav
   let mobileSidebarOpen = false
 
+  const rightside = document.getElementById('rightside')
+  const bodyWrap = document.getElementById('body-wrap')
+  const fixedHeader = document.querySelector('#page-header.fixed')
+
   const adjustMenu = init => {
     const getAllWidth = ele => Array.from(ele).reduce((width, i) => width + i.offsetWidth, 0)
 
@@ -12,7 +16,16 @@ document.addEventListener('DOMContentLoaded', () => {
       $nav = document.getElementById('nav')
     }
 
-    const hideMenuIndex = window.innerWidth <= 768 || headerContentWidth > $nav.offsetWidth - 120
+    // Keep the existing controls and their listeners when switching layouts.
+    const dockTools = fixedHeader && window.innerWidth <= 900 && !bodyWrap.classList.contains('type-404')
+    if (dockTools && rightside.parentNode !== $nav) {
+      $nav.insertBefore(rightside, document.getElementById('menus'))
+    } else if (!dockTools && rightside.parentNode === $nav) {
+      bodyWrap.after(rightside)
+      document.getElementById('card-toc')?.classList.remove('open')
+    }
+
+    const hideMenuIndex = dockTools || window.innerWidth <= 768 || headerContentWidth > $nav.offsetWidth - 120
     $nav.classList.toggle('hide-menu', hideMenuIndex)
   }
 
@@ -453,7 +466,6 @@ document.addEventListener('DOMContentLoaded', () => {
    * 滾動處理
    */
   const scrollFn = () => {
-    const $rightside = document.getElementById('rightside')
     const innerHeight = window.innerHeight + 56
     let initTop = 0
     const $header = document.getElementById('page-header')
@@ -462,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 檢查文檔高度是否小於視窗高度
     const checkDocumentHeight = () => {
       if (document.body.scrollHeight <= innerHeight) {
-        $rightside.classList.add('rightside-show')
+        rightside.classList.add('rightside-show')
         return true
       }
       return false
@@ -485,7 +497,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (currentTop > 56) {
         if (flag === '') {
           $header.classList.add('nav-fixed')
-          $rightside.classList.add('rightside-show')
+          rightside.classList.add('rightside-show')
         }
 
         if (isDown) {
@@ -504,7 +516,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentTop === 0) {
           $header.classList.remove('nav-fixed', 'nav-visible')
         }
-        $rightside.classList.remove('rightside-show')
+        rightside.classList.remove('rightside-show')
+        if (rightside.parentNode === $nav) {
+          document.getElementById('card-toc')?.classList.remove('open')
+          document.getElementById('rightside-config-hide')?.classList.remove('show')
+        }
       }
 
       isShowPercent && rightsideScrollPercent(currentTop)
@@ -580,7 +596,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault()
         revealTabTarget(heading)
         btf.scrollToDest(btf.getEleTop(heading), 300)
-        if (window.innerWidth < 900) {
+        if (window.innerWidth <= 900) {
           $cardTocLayout.classList.remove('open')
         }
       }
@@ -740,7 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const btData = item.getBoundingClientRect()
 
       const tocEleBottom = window.innerHeight - btData.bottom - 30
-      if (tocEleHeight > tocEleBottom) {
+      if (rightside.parentNode !== $nav && tocEleHeight > tocEleBottom) {
         tocEle.style.transformOrigin = `right ${tocEleHeight - tocEleBottom - btData.height / 2}px`
       }
 
@@ -751,7 +767,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  document.getElementById('rightside').addEventListener('click', e => {
+  rightside.addEventListener('click', e => {
     const $target = e.target.closest('[id]')
     if ($target && rightSideFn[$target.id]) {
       rightSideFn[$target.id](e.currentTarget, $target)

@@ -237,15 +237,23 @@
 
     +maxWidth900()
       position: fixed
-      right: 55px
-      bottom: 30px
       z-index: 100
       max-width: $toc-mobile-maxWidth
-      max-height: calc(100% - 60px)
-      width: $toc-mobile-width
       transition: none
       transform: scale(0)
-      transform-origin: right bottom
+
+      if hexo-config('nav.fixed')
+        top: 70px
+        right: 12px
+        width: calc(100% - 24px)
+        max-height: calc(100vh - 82px)
+        transform-origin: right top
+      else
+        right: 55px
+        bottom: 30px
+        width: $toc-mobile-width
+        max-height: calc(100% - 60px)
+        transform-origin: right bottom
 
       &.open
         transform: scale(1)

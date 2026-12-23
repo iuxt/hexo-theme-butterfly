@@ -99,6 +99,38 @@
           opacity: 1 !important
           transform: scale(1) !important
 
+// In the fixed mobile nav the tools share the same row as search and menu.
+#nav #rightside
+  position: static
+  display: none
+  opacity: 1
+  transform: none
+  color: var(--light-grey)
+
+  &.rightside-show,
+  #rightside-config-show,
+  #rightside-config-hide.show
+    display: flex
+
+  #rightside-config-hide:not(.show)
+    display: none
+
+  & > div > button
+    width: 40px
+    height: 44px
+    margin: 0
+    background: transparent
+    color: inherit
+    line-height: 44px
+
+    &:focus-visible
+      outline: 2px solid currentColor
+      outline-offset: -3px
+
+#page-header.nav-fixed #nav #rightside,
+#page-header.not-top-img #nav #rightside
+  color: var(--font-color)
+
 @keyframes fadeInScale
   from
     opacity: 0

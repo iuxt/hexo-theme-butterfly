@@ -82,29 +82,39 @@ if $highlight_theme == 'ocean'
 if $highlight_theme == 'light'
   $highlight-background = #F6F8FA
   $highlight-selection = #80CBC440
-  $highlight-foreground = #90A4AE
+  $highlight-foreground = #34475A
   $highlight-mac-border = rgba(144, 164, 174, .4)
   $highlight-tools = {
     color: $highlight-foreground,
     bg-color: darken($highlight-background, 5)
   }
   $highlight-gutter = {
-    color: alpha($highlight-foreground, .5),
+    color: #627182,
     bg-color: $highlight-background
   }
   $highlight-scrollbar = darken($highlight-background, 8)
 
   if $highlight_enable
-    $highlight-comment = rgba(149, 165, 166, .8)
-    $highlight-red = #E53935
-    $highlight-orange = #F76D47
-    $highlight-yellow = #FFB62C
-    $highlight-green = #91B859
-    $highlight-aqua = #39ADB5
-    $highlight-blue = #6182B8
-    $highlight-purple = #7C4DFF
-    $highlight-deletion = #BF42BF
-    $highlight-addition = #105EDE
+    $highlight-comment = var(--hl-comment, #586B7B)
+    $highlight-red = var(--hl-red, #B02842)
+    $highlight-orange = var(--hl-orange, #A43E0D)
+    $highlight-yellow = var(--hl-yellow, #805600)
+    $highlight-green = var(--hl-green, #28643B)
+    $highlight-aqua = var(--hl-aqua, #00666B)
+    $highlight-blue = var(--hl-blue, #155EAC)
+    $highlight-purple = var(--hl-purple, #7036AE)
+    $highlight-deletion = $highlight-red
+    $highlight-addition = $highlight-green
+
+    [data-theme='dark']
+      --hl-comment: #9BAAB8
+      --hl-red: #FF8796
+      --hl-orange: #FFAA80
+      --hl-yellow: #F5CF76
+      --hl-green: #A3D690
+      --hl-aqua: #72D8D5
+      --hl-blue: #87BCFF
+      --hl-purple: #CFABFF
 
 if $highlight_theme == false
   $highlight-background = #F6F8FA
