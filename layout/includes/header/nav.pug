@@ -2,7 +2,7 @@ nav#nav
   span#blog-info
     a.nav-site-title(href=url_for('/'))
       if theme.nav.logo
-        img.site-icon(src=url_for(theme.nav.logo) alt='Logo')
+        img.site-icon(src=url_for(theme.nav.logo) alt=theme.nav.display_title ? '' : config.title loading='eager')
       if theme.nav.display_title
         span.site-name=config.title
     if globalPageType === 'post' && theme.nav.display_post_title
@@ -15,12 +15,11 @@ nav#nav
   #menus
     if theme.search.use
       #search-button
-        span.site-page.social-icon.search
-          i.fas.fa-search.fa-fw
+        button.site-page.social-icon.search(type='button' aria-label=_p('search.title') aria-controls='search-dialog' aria-expanded='false' aria-haspopup='dialog')
+          i.fas.fa-search.fa-fw(aria-hidden='true')
           span= ' ' + _p('search.title')
     if theme.menu
       != partial('includes/header/menu_item', {}, {cache: true})
 
-      #toggle-menu
-        span.site-page
-          i.fas.fa-bars.fa-fw
+      button#toggle-menu.site-page(type='button' aria-label=_p('navigation.menu') aria-controls='sidebar-menus' aria-expanded='false' aria-haspopup='dialog')
+        i.fas.fa-bars.fa-fw(aria-hidden='true')

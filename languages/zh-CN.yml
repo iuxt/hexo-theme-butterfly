@@ -27,7 +27,14 @@ post:
   recommend: 相关推荐
   back_to_home: 返回首页
 
+navigation:
+  menu: 菜单
+  close_menu: 关闭菜单
+
 search:
+  close: 关闭搜索
+  load_error: 搜索索引加载失败。
+  retry: 重试
   title: 搜索
   load_data: 数据加载中
   input_placeholder: 搜索文章

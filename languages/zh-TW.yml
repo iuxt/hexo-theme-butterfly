@@ -26,7 +26,14 @@ post:
   recommend: 相關推薦
   back_to_home: 返回首頁
 
+navigation:
+  menu: 選單
+  close_menu: 關閉選單
+
 search:
+  close: 關閉搜尋
+  load_error: 搜尋索引載入失敗。
+  retry: 重試
   title: 搜尋
   load_data: 資料載入中
   input_placeholder: 搜尋文章

@@ -22,19 +22,42 @@ document.addEventListener('DOMContentLoaded', () => {
     $nav.classList.add('show')
   }
 
+  const mobileMenu = document.getElementById('sidebar-menus')
+  const mobileMenuTrigger = document.getElementById('toggle-menu')
+  const mobileMenuMask = document.getElementById('menu-mask')
+  const mobileMenuKeydown = event => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      sidebarFn.close()
+    } else {
+      btf.trapFocus(event, mobileMenu)
+    }
+  }
+
   // sidebar menus
   const sidebarFn = {
     open: () => {
-      btf.overflowPaddingR.add()
-      btf.animateIn(document.getElementById('menu-mask'), 'to_show 0.5s')
-      document.getElementById('sidebar-menus').classList.add('open')
+      if (mobileSidebarOpen) return
       mobileSidebarOpen = true
+      btf.overflowPaddingR.add('menu')
+      btf.animateIn(mobileMenuMask, 'to_show 0.5s')
+      mobileMenu.inert = false
+      mobileMenu.classList.add('open')
+      mobileMenuTrigger.setAttribute('aria-expanded', 'true')
+      mobileMenu.querySelector('#close-mobile-menu').focus({ preventScroll: true })
+      document.addEventListener('keydown', mobileMenuKeydown)
     },
     close: () => {
-      btf.overflowPaddingR.remove()
-      btf.animateOut(document.getElementById('menu-mask'), 'to_hide 0.5s')
-      document.getElementById('sidebar-menus').classList.remove('open')
+      if (!mobileSidebarOpen) return
       mobileSidebarOpen = false
+      document.removeEventListener('keydown', mobileMenuKeydown)
+      mobileMenuTrigger.setAttribute('aria-expanded', 'false')
+      if (!btf.isHidden(mobileMenuTrigger)) mobileMenuTrigger.focus({ preventScroll: true })
+      else document.querySelector('#blog-info > a')?.focus({ preventScroll: true })
+      mobileMenu.inert = true
+      mobileMenu.classList.remove('open')
+      btf.animateOut(mobileMenuMask, 'to_hide 0.5s')
+      btf.overflowPaddingR.remove('menu')
     }
   }
 
@@ -494,14 +517,20 @@ document.addEventListener('DOMContentLoaded', () => {
   /**
   * toc,anchor
   */
+  let cleanupToc = () => {}
   const scrollFnToDo = () => {
-    const isToc = GLOBAL_CONFIG_SITE.isToc
+    cleanupToc()
+    const isToc = GLOBAL_CONFIG_SITE.isToc && !!document.getElementById('card-toc')
     const isAnchor = GLOBAL_CONFIG.isAnchor
     const $article = document.getElementById('article-container')
 
     if (!($article && (isToc || isAnchor))) return
 
     let $tocLink, $cardToc, autoScrollToc, $tocPercentage, isExpand
+    const getHeadingId = link => {
+      const hash = link.hash.slice(1)
+      try { return decodeURIComponent(hash) } catch { return hash }
+    }
 
     if (isToc) {
       const $cardTocLayout = document.getElementById('card-toc')
@@ -515,14 +544,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const target = e.target.closest('.toc-link')
         if (!target) return
 
+        const heading = document.getElementById(getHeadingId(target))
+        if (!heading) return
         e.preventDefault()
-        btf.scrollToDest(btf.getEleTop(document.getElementById(decodeURI(target.getAttribute('href')).replace('#', ''))), 300)
+        btf.scrollToDest(btf.getEleTop(heading), 300)
         if (window.innerWidth < 900) {
           $cardTocLayout.classList.remove('open')
         }
       }
 
       $cardToc.addEventListener('click', tocItemClickFn)
+      cleanupToc = () => $cardToc.removeEventListener('click', tocItemClickFn)
 
       autoScrollToc = item => {
         const sidebarHeight = $cardToc.clientHeight
@@ -541,50 +573,29 @@ document.addEventListener('DOMContentLoaded', () => {
       $cardToc.style.display = 'block'
     }
 
-    // find head position & add active class
-    const $articleList = $article.querySelectorAll('h1,h2,h3,h4,h5,h6')
-    let detectItem = ''
-
-    // Optimization: Cache header positions
-    let headerList = []
-    const updateHeaderPositions = () => {
-      headerList = Array.from($articleList).map(ele => ({
-        ele,
-        top: btf.getEleTop(ele),
-        id: ele.id
-      }))
-    }
-
-    updateHeaderPositions()
-    window.addEventListener('resize', btf.throttle(updateHeaderPositions, 200))
+    const tocLinksById = new Map(Array.from($tocLink || [], link => [getHeadingId(link), link]))
+    let activeHeading = ''
 
     const findHeadPosition = top => {
-      if (top === 0) return false
-
       let currentId = ''
-      let currentIndex = ''
-
-      for (let i = 0; i < headerList.length; i++) {
-        const item = headerList[i]
-        if (top > item.top - 80) {
-          currentId = item.id ? '#' + encodeURI(item.id) : ''
-          currentIndex = i
-        } else {
-          break
+      if (top > 0) {
+        // Images, fonts, tabs and expanded code blocks can move headings after initialization.
+        for (const heading of $article.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]')) {
+          if (!heading.getClientRects().length) continue
+          if (heading.getBoundingClientRect().top > 80) break
+          if (!isToc || tocLinksById.has(heading.id)) currentId = heading.id
         }
       }
 
-      if (detectItem === currentIndex) return
-
-      if (isAnchor) btf.updateAnchor(currentId)
-
-      detectItem = currentIndex
+      if (activeHeading === currentId) return
+      activeHeading = currentId
+      if (isAnchor) btf.updateAnchor(currentId ? '#' + encodeURIComponent(currentId) : '')
 
       if (isToc) {
         $cardToc.querySelectorAll('.active').forEach(i => i.classList.remove('active'))
 
-        if (currentId) {
-          const currentActive = $tocLink[currentIndex]
+        const currentActive = tocLinksById.get(currentId)
+        if (currentActive) {
           currentActive.classList.add('active')
 
           setTimeout(() => autoScrollToc(currentActive), 0)
@@ -610,6 +621,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 100)
 
     window.addEventListener('scroll', tocScrollFn, { passive: true })
+    window.addEventListener('resize', tocScrollFn)
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(tocScrollFn) : null
+    observer?.observe($article)
+    tocScrollFn()
+
+    const cleanupClick = cleanupToc
+    cleanupToc = () => {
+      cleanupClick()
+      cleanupToc = () => {}
+      window.removeEventListener('scroll', tocScrollFn)
+      window.removeEventListener('resize', tocScrollFn)
+      observer?.disconnect()
+    }
   }
 
   const handleThemeChange = mode => {
@@ -707,23 +731,49 @@ document.addEventListener('DOMContentLoaded', () => {
    * 側邊欄sub-menu 展開/收縮
    */
   const clickFnOfSubMenu = () => {
-    const handleClickOfSubMenu = e => {
-      const target = e.target.closest('.site-page.group')
-      if (!target) return
-      target.classList.toggle('hide')
-    }
+    document.querySelectorAll('#sidebar-menus .site-page.group').forEach(button => {
+      button.addEventListener('click', () => {
+        const collapsed = button.classList.toggle('hide')
+        button.setAttribute('aria-expanded', String(!collapsed))
+      })
+    })
 
-    const menusItems = document.querySelector('#sidebar-menus .menus_items')
-    menusItems && menusItems.addEventListener('click', handleClickOfSubMenu)
+    document.querySelectorAll('#nav .site-page.group').forEach(button => {
+      const item = button.parentElement
+      const setExpanded = expanded => button.setAttribute('aria-expanded', String(expanded))
+      let pointerInside = false
+      setExpanded(false)
+      item.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'mouse') return
+        pointerInside = true
+        setExpanded(true)
+      })
+      item.addEventListener('pointerleave', event => {
+        if (event.pointerType !== 'mouse') return
+        pointerInside = false
+        if (!item.contains(document.activeElement)) setExpanded(false)
+      })
+      button.addEventListener('click', () => setExpanded(button.getAttribute('aria-expanded') !== 'true'))
+      item.addEventListener('focusout', event => {
+        if (!item.contains(event.relatedTarget) && !pointerInside) setExpanded(false)
+      })
+      item.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+          event.preventDefault()
+          button.focus()
+          setExpanded(false)
+        }
+      })
+    })
   }
 
   /**
    * 手机端目录点击
    */
   const openMobileMenu = () => {
-    const toggleMenu = document.getElementById('toggle-menu')
-    if (!toggleMenu) return
-    toggleMenu.addEventListener('click', () => { sidebarFn.open() })
+    if (!mobileMenuTrigger) return
+    mobileMenuTrigger.addEventListener('click', sidebarFn.open)
+    mobileMenu.querySelector('#close-mobile-menu').addEventListener('click', sidebarFn.close)
   }
 
   /**
@@ -888,8 +938,7 @@ document.addEventListener('DOMContentLoaded', () => {
       mobileSidebarOpen && btf.isHidden(document.getElementById('toggle-menu')) && sidebarFn.close()
     })
 
-    const menuMask = document.getElementById('menu-mask')
-    menuMask && menuMask.addEventListener('click', () => { sidebarFn.close() })
+    mobileMenuMask?.addEventListener('click', sidebarFn.close)
 
     clickFnOfSubMenu()
     GLOBAL_CONFIG.copyright !== undefined && addCopyright()

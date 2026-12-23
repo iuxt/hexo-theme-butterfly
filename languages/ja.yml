@@ -26,7 +26,14 @@ post:
   recommend: 関連記事
   back_to_home: ホームに戻る
 
+navigation:
+  menu: メニュー
+  close_menu: メニューを閉じる
+
 search:
+  close: 検索を閉じる
+  load_error: 検索インデックスを読み込めませんでした。
+  retry: 再試行
   title: 検索
   load_data: データベースを読み込んでいます
   input_placeholder: 記事を検索

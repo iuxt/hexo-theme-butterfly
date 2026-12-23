@@ -1,4 +1,11 @@
 (() => {
+  const animationEndHandlers = new WeakMap()
+  const clearAnimationHandler = ele => {
+    const handler = animationEndHandlers.get(ele)
+    if (handler) ele.removeEventListener('animationend', handler)
+    animationEndHandlers.delete(ele)
+  }
+
   const btfFn = {
     debounce: (func, wait = 0, immediate = false) => {
       let timeout
@@ -45,27 +52,116 @@
       }
     },
 
-    overflowPaddingR: {
-      add: () => {
-        const paddingRight = window.innerWidth - document.body.clientWidth
-
-        if (paddingRight > 0) {
-          document.body.style.paddingRight = `${paddingRight}px`
-          document.body.style.overflow = 'hidden'
-          const menuElement = document.querySelector('#page-header.nav-fixed #menus')
-          if (menuElement) {
-            menuElement.style.paddingRight = `${paddingRight}px`
+    overflowPaddingR: (() => {
+      const locks = new Set()
+      let restore = () => {}
+      return {
+        add: (owner = 'default') => {
+          if (locks.has(owner)) return
+          if (locks.size === 0) {
+            const html = document.documentElement
+            const body = document.body
+            const menu = document.querySelector('#page-header.nav-fixed #menus')
+            const width = Math.max(0, window.innerWidth - html.clientWidth)
+            const htmlOverflow = html.style.overflow
+            const bodyOverflow = body.style.overflow
+            const bodyPadding = body.style.paddingRight
+            const menuPadding = menu?.style.paddingRight
+            if (width > 0) {
+              body.style.paddingRight = `${parseFloat(getComputedStyle(body).paddingRight) + width}px`
+              if (menu) menu.style.paddingRight = `${parseFloat(getComputedStyle(menu).paddingRight) + width}px`
+            }
+            html.style.overflow = 'hidden'
+            body.style.overflow = 'hidden'
+            restore = () => {
+              html.style.overflow = htmlOverflow
+              body.style.overflow = bodyOverflow
+              body.style.paddingRight = bodyPadding
+              if (menu) menu.style.paddingRight = menuPadding
+            }
           }
-        }
-      },
-      remove: () => {
-        document.body.style.paddingRight = ''
-        document.body.style.overflow = ''
-        const menuElement = document.querySelector('#page-header.nav-fixed #menus')
-        if (menuElement) {
-          menuElement.style.paddingRight = ''
+          locks.add(owner)
+        },
+        remove: (owner = 'default') => {
+          if (locks.delete(owner) && locks.size === 0) restore()
         }
       }
+    })(),
+
+    trapFocus: (event, container) => {
+      if (event.key !== 'Tab') return
+      const focusable = Array.from(container.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'))
+        .filter(el => el.tabIndex >= 0 && !el.disabled && !el.closest('[inert]') && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
+      if (focusable.length === 0) {
+        event.preventDefault()
+        container.focus()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+      if (!container.contains(active) || active === container || (event.shiftKey ? active === first : active === last)) {
+        event.preventDefault()
+        const target = event.shiftKey ? last : first
+        target.focus()
+      }
+    },
+
+    setupSearchDialog: (root, input, onOpen = () => {}) => {
+      const trigger = document.querySelector('#search-button > .search')
+      const dialog = root.querySelector('.search-dialog')
+      const mask = root.querySelector('#search-mask')
+      let isOpen = false
+      let focusTimer
+
+      const updateHeight = () => {
+        dialog.style.setProperty('--search-height', `${window.visualViewport?.height || window.innerHeight}px`)
+      }
+      const close = () => {
+        if (!isOpen) return
+        isOpen = false
+        clearTimeout(focusTimer)
+        document.removeEventListener('keydown', onKeydown)
+        window.removeEventListener('resize', updateHeight)
+        window.visualViewport?.removeEventListener('resize', updateHeight)
+        trigger.setAttribute('aria-expanded', 'false')
+        trigger.focus({ preventScroll: true })
+        dialog.inert = true
+        btf.overflowPaddingR.remove('search')
+        btf.animateOut(dialog, 'search_close .5s')
+        btf.animateOut(mask, 'to_hide 0.5s')
+      }
+      const onKeydown = event => {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          close()
+        } else {
+          btf.trapFocus(event, dialog)
+        }
+      }
+      const open = () => {
+        if (isOpen) return
+        isOpen = true
+        btf.overflowPaddingR.add('search')
+        trigger.setAttribute('aria-expanded', 'true')
+        dialog.inert = false
+        btf.animateIn(mask, 'to_show 0.5s')
+        btf.animateIn(dialog, 'titleScale 0.5s')
+        input.focus({ preventScroll: true })
+        // Mobile browsers may defer focus until the opening animation has started.
+        focusTimer = setTimeout(() => {
+          if (isOpen && !dialog.contains(document.activeElement)) input.focus({ preventScroll: true })
+        }, 300)
+        document.addEventListener('keydown', onKeydown)
+        updateHeight()
+        window.addEventListener('resize', updateHeight)
+        window.visualViewport?.addEventListener('resize', updateHeight)
+        onOpen()
+      }
+
+      trigger.addEventListener('click', open)
+      root.querySelector('.search-close-button').addEventListener('click', close)
+      mask.addEventListener('click', close)
     },
 
     diffDate: (inputDate, more = false) => {
@@ -115,16 +211,20 @@
     },
 
     animateIn: (ele, animation) => {
+      clearAnimationHandler(ele)
       ele.style.display = 'block'
       ele.style.animation = animation
     },
 
     animateOut: (ele, animation) => {
-      const handleAnimationEnd = () => {
+      clearAnimationHandler(ele)
+      const handleAnimationEnd = event => {
+        if (event.target !== ele) return
         ele.style.display = ''
         ele.style.animation = ''
-        ele.removeEventListener('animationend', handleAnimationEnd)
+        clearAnimationHandler(ele)
       }
+      animationEndHandlers.set(ele, handleAnimationEnd)
       ele.addEventListener('animationend', handleAnimationEnd)
       ele.style.animation = animation
     },
@@ -211,7 +311,7 @@
 
     updateAnchor: anchor => {
       if (anchor !== window.location.hash) {
-        if (!anchor) anchor = location.pathname
+        if (!anchor) anchor = location.pathname + location.search
         const title = GLOBAL_CONFIG_SITE.title
         window.history.replaceState({
           url: location.href,

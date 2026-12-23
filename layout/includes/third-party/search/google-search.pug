@@ -5,14 +5,14 @@
   } catch (error) {}
 
 #google-search
-  .search-dialog
+  #search-dialog.search-dialog(role='dialog' aria-modal='true' aria-labelledby='search-dialog-title' tabindex='-1' inert)
     nav.search-nav
-      span.search-dialog-title= _p('search.title')
-      button.search-close-button(type='button' aria-label='Close search')
+      span#search-dialog-title.search-dialog-title= _p('search.title')
+      button.search-close-button(type='button' aria-label=_p('search.close'))
         i.fas.fa-times
 
     form.google-search-input
-      input(type='search' placeholder=theme.search.placeholder || _p('search.input_placeholder') autocomplete='off' aria-label='Search')
+      input(type='search' placeholder=theme.search.placeholder || _p('search.input_placeholder') autocomplete='off' aria-label=_p('search.title'))
       button.google-search-submit(type='submit' aria-label='Search with Google')
         i.fab.fa-google
 
@@ -22,39 +22,8 @@
     (() => {
       const configuredSite = !{JSON.stringify(googleSearchSite)}
       const searchRoot = document.getElementById('google-search')
-      const searchDialog = searchRoot.querySelector('.search-dialog')
-      const searchMask = searchRoot.querySelector('#search-mask')
       const form = searchRoot.querySelector('form')
       const input = form.querySelector('input')
-
-      const fixSafariHeight = () => {
-        if (window.innerWidth < 768) {
-          searchDialog.style.setProperty('--search-height', `${window.innerHeight}px`)
-        }
-      }
-
-      const closeSearch = () => {
-        btf.overflowPaddingR.remove()
-        btf.animateOut(searchDialog, 'search_close .5s')
-        btf.animateOut(searchMask, 'to_hide 0.5s')
-        window.removeEventListener('resize', fixSafariHeight)
-      }
-
-      const handleKeydown = event => {
-        if (event.code !== 'Escape') return
-        closeSearch()
-        document.removeEventListener('keydown', handleKeydown)
-      }
-
-      const openSearch = () => {
-        btf.overflowPaddingR.add()
-        btf.animateIn(searchMask, 'to_show 0.5s')
-        btf.animateIn(searchDialog, 'titleScale 0.5s')
-        setTimeout(() => input.focus(), 300)
-        document.addEventListener('keydown', handleKeydown)
-        fixSafariHeight()
-        window.addEventListener('resize', fixSafariHeight)
-      }
 
       form.addEventListener('submit', event => {
         event.preventDefault()
@@ -65,7 +34,5 @@
         window.open(`https://www.google.com/search?${params}`, '_blank', 'noopener,noreferrer')
       })
 
-      searchRoot.querySelector('.search-close-button').addEventListener('click', closeSearch)
-      searchMask.addEventListener('click', closeSearch)
-      document.querySelector('#search-button > .search').addEventListener('click', openSearch)
+      btf.setupSearchDialog(searchRoot, input)
     })()

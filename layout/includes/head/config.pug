@@ -2,14 +2,14 @@
   let localSearch = 'undefined'
   if (theme.search.use === 'local_search') {
     const { CDN, preload, top_n_per_article, pagination, unescape } = theme.search.local_search
-    localSearch = JSON.stringify({
-      path: CDN || config.root + config.search.path,
+    localSearch = safeJSON({
+      path: CDN || url_for(config.search?.path || 'search.xml', { relative: false }),
       preload,
       top_n_per_article,
       unescape,
       pagination: {
-        enable: pagination.enable,
-        hitsPerPage: pagination.hitsPerPage
+        enable: pagination?.enable,
+        hitsPerPage: pagination?.hitsPerPage
       },
       languages: {
         // search languages

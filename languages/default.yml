@@ -26,7 +26,14 @@ post:
   recommend: Related Articles
   back_to_home: Back to Home
 
+navigation:
+  menu: Menu
+  close_menu: Close menu
+
 search:
+  close: Close search
+  load_error: Unable to load the search index.
+  retry: Retry
   title: Search
   load_data: Loading Database
   input_placeholder: Search for Posts

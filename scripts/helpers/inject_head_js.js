@@ -2,8 +2,8 @@
 
 hexo.extend.helper.register('inject_head_js', function () {
   const { darkmode, aside } = this.theme
-  const start = darkmode.start || 6
-  const end = darkmode.end || 18
+  const start = darkmode.start ?? 6
+  const end = darkmode.end ?? 18
   const { theme_color: themeColor } = hexo.theme.config
   const themeColorLight = themeColor && themeColor.enable ? themeColor.meta_theme_color_light : '#ffffff'
   const themeColorDark = themeColor && themeColor.enable ? themeColor.meta_theme_color_dark : '#0d0d0d'
@@ -94,23 +94,23 @@ hexo.extend.helper.register('inject_head_js', function () {
             else if (mediaQueryDark.matches) activateDarkMode()
             else {
               const hour = new Date().getHours()
-              const isNight = hour <= ${start} || hour >= ${end}
+              const isNight = hour < ${start} || hour >= ${end}
               isNight ? activateDarkMode() : activateLightMode()
             }
-            mediaQueryDark.addEventListener('change', () => {
-              if (saveToLocal.get('theme') === undefined) {
-                e.matches ? activateDarkMode() : activateLightMode()
-              }
-            })
           } else {
             theme === 'light' ? activateLightMode() : activateDarkMode()
           }
+          mediaQueryDark.addEventListener('change', e => {
+            if (saveToLocal.get('theme') === undefined) {
+              e.matches ? activateDarkMode() : activateLightMode()
+            }
+          })
         `
         break
       case 2:
         darkmodeJs += `
           const hour = new Date().getHours()
-          const isNight = hour <= ${start} || hour >= ${end}
+          const isNight = hour < ${start} || hour >= ${end}
           if (theme === undefined) isNight ? activateDarkMode() : activateLightMode()
           else theme === 'light' ? activateLightMode() : activateDarkMode()
         `

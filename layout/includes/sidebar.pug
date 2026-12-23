@@ -1,7 +1,9 @@
 if theme.menu
   #sidebar
     #menu-mask
-    #sidebar-menus
+    #sidebar-menus(role='dialog' aria-modal='true' aria-label=_p('navigation.menu') tabindex='-1' inert)
+      button#close-mobile-menu(type='button' aria-label=_p('navigation.close_menu'))
+        i.fas.fa-times(aria-hidden='true')
       .avatar-img.text-center
         img(src=url_for(theme.avatar.img) onerror=`this.onerror=null;this.src='${url_for(theme.error_img.flink)}'` alt="avatar")
       .site-data.text-center

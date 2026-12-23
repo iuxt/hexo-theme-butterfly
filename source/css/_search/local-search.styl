@@ -3,7 +3,7 @@
     .search-result-list
       +maxWidth768()
         if hexo-config('search.local_search.pagination.enable')
-          min-height: calc(var(--search-height) - 255px) !important
+          max-height: calc(var(--search-height) - 255px) !important
         else
           max-height: calc(var(--search-height) - 200px) !important
 
@@ -14,5 +14,15 @@
   .search-keyword
     font-weight: 600
 
-  #loading-database ~ *
-    visibility: hidden
+  #loading-database, #local-search-error
+    margin: 12px 0
+
+    &[hidden]
+      display: none
+
+  #local-search-retry
+    margin-left: 8px
+    padding: 2px 10px
+    border-radius: 4px
+    background: var(--btn-bg)
+    color: var(--btn-color)

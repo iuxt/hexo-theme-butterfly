@@ -26,7 +26,14 @@ post:
   recommend: 관련 글
   back_to_home: 홈으로 돌아가기
 
+navigation:
+  menu: 메뉴
+  close_menu: 메뉴 닫기
+
 search:
+  close: 검색 닫기
+  load_error: 검색 색인을 불러오지 못했습니다.
+  retry: 다시 시도
   title: 검색
   load_data: 데이터베이스 로드 중
   input_placeholder: 글 검색
