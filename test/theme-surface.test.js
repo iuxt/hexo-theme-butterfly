@@ -4,6 +4,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const test = require('node:test')
+const buildMain = require('../lib/build-main')
 
 const root = path.join(__dirname, '..')
 const read = file => fs.readFileSync(path.join(root, file), 'utf8')
@@ -97,7 +98,7 @@ test('documentation describes search without comments', () => {
   }
 })
 
-test('removed optional integrations have no theme surface', () => {
+test('removed optional integrations have no theme surface', async () => {
   const removedPaths = [
     'scripts/tag/chartjs.js',
     'scripts/tag/score.js',
@@ -150,12 +151,12 @@ test('removed optional integrations have no theme surface', () => {
     'layout/includes/head.pug',
     'layout/includes/additional-js.pug',
     'layout/includes/head/config.pug',
+    'scripts/helpers/browser_config.js',
     'layout/includes/rightside.pug',
-    'source/js/main.js',
     'source/js/utils.js',
     'source/css/_layout/third-party.styl',
     'plugins.yml'
-  ].map(read).join('\n')
+  ].map(read).concat(await buildMain()).join('\n')
   const removedRuntimePatterns = [
     /chartjs/i,
     /snackbar/i,
@@ -223,14 +224,13 @@ test('Fancybox is the only restored lightbox provider', () => {
   const themeConfig = read('_config.yml')
   const defaults = read('scripts/common/default_config.js')
   const plugins = read('plugins.yml')
-  const browserConfig = read('layout/includes/head/config.pug')
+  const browserConfig = read('scripts/helpers/browser_config.js')
   const head = read('layout/includes/head.pug')
   const scripts = read('layout/includes/additional-js.pug')
   const styles = read('source/css/_layout/third-party.styl')
 
   assert.match(themeConfig, /^# Choose: fancybox\r?\n# Leave it empty if you don't need lightbox\r?\nlightbox:\s*$/m)
   assert.match(defaults, /^\s{2}lightbox: null,$/m)
-  assert.match(browserConfig, /lightbox: '!\{ theme\.lightbox \|\| 'null' \}'/)
 
   assert.match(plugins, /^fancybox:\r?\n\s+name: '@fancyapps\/ui'\r?\n\s+file: dist\/fancybox\/fancybox\.umd\.js\r?\n\s+version: 6\.1\.9\r?\n\s+other_name: fancyapps-ui$/m)
   assert.match(plugins, /^fancybox_css:\r?\n\s+name: '@fancyapps\/ui'\r?\n\s+file: dist\/fancybox\/fancybox\.css\r?\n\s+version: 6\.1\.9\r?\n\s+other_name: fancyapps-ui$/m)
@@ -242,9 +242,9 @@ test('Fancybox is the only restored lightbox provider', () => {
   assert.doesNotMatch(lightboxSurface, /medium_zoom|medium-zoom|mediumZoom/)
 })
 
-test('Fancybox binds eligible article and dynamic gallery images', () => {
+test('Fancybox keeps opt-outs and the dynamic shuoshuo integration', async () => {
   const utils = read('source/js/utils.js')
-  const main = read('source/js/main.js')
+  const main = await buildMain()
   const galleryTag = read('scripts/tag/gallery.js')
   const flinkTag = read('scripts/tag/flink.js')
   const flinkPage = read('layout/includes/page/flink.pug')
@@ -260,12 +260,6 @@ test('Fancybox binds eligible article and dynamic gallery images', () => {
   assert.match(utils, /Fancybox\.bind\('\[data-fancybox="gallery"\]'/)
   assert.match(utils, /window\.fancyboxRun = true/)
 
-  assert.match(main, /const runLightbox = \(\) =>[\s\S]*#article-container img:not\(\.no-lightbox\)/)
-  assert.match(main, /handleRenderComplete[\s\S]*btf\.loadLightbox\(container\.querySelectorAll\('img:not\(\.no-lightbox\)'\)\)/)
-  assert.match(main, /addJustifiedGallery\(document\.querySelectorAll\('#article-container \.gallery-container'\)\)\r?\n\s+runLightbox\(\)/)
-  assert.match(main, /const initPage = \(\) => \{[\s\S]*?\r?\n\s+forPostFn\(\)\r?\n\s+openMobileMenu\(\)/)
-  assert.match(main, /\n  initPage\(\)/)
-  assert.match(main, /window\.addEventListener\('hexo-blog-decrypt', e => \{\r?\n\s+forPostFn\(\)/)
   assert.match(shuoshuo, /container\.innerHTML = content[\s\S]*btf\.loadLightbox\(document\.querySelectorAll\('#article-container img:not\(\.no-lightbox\)'\)\)/)
 
   for (const source of [galleryTag, flinkTag, flinkPage, shuoshuo]) {

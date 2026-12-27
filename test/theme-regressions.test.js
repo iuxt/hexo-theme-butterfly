@@ -43,19 +43,81 @@ test('system dark mode changes use the actual media event', () => {
   assert.equal(currentTheme, 'light')
 })
 
-test('page titles are safely serialized in inline JavaScript', () => {
-  const { safeJSON } = helpers('scripts/helpers/page.js')
-  const title = 'Windows C:\\Users\\\n</script><script>alert(1)</script>'
-  const html = pug.renderFile(path.join(root, 'layout/includes/head/config_site.pug'), {
-    pageTitle: title,
-    theme: { code_blocks: { shrink: false }, aside: { enable: false } },
-    page: {},
-    globalPageType: 'post',
-    safeJSON
+const browserHelpers = helpers('scripts/helpers/browser_config.js')
+const { safeJSON } = helpers('scripts/helpers/page.js')
+const defaultTheme = require('../scripts/common/default_config.js')
+
+function renderConfig (template, locals, variable) {
+  const html = pug.renderFile(path.join(root, 'layout/includes/head', template), {
+    safeJSON,
+    getBrowserConfig: browserHelpers.getBrowserConfig.bind(locals),
+    getBrowserPageConfig: browserHelpers.getBrowserPageConfig.bind(locals),
+    ...locals
   })
   assert.equal((html.match(/<\/script>/g) || []).length, 1)
-  const config = vm.runInNewContext(html.slice(8, -9) + '\nGLOBAL_CONFIG_SITE')
+  return vm.runInNewContext(html.slice(8, -9) + '\n' + variable)
+}
+
+test('browser config preserves translations, local URLs and optional features', () => {
+  const label = "It's ready\n</script>"
+  const locals = {
+    theme: { ...defaultTheme, asset: { egjs_infinitegrid: 'grid.js' } },
+    config: { root: '/blog/', search: { path: 'index.xml' }, author: label, title: 'Blog' },
+    _p: key => key === 'copy.success' ? label : key,
+    url_for: (file, options) => options?.relative === false ? '/blog/' + file : './' + file
+  }
+  const render = () => renderConfig('config.pug', locals, 'GLOBAL_CONFIG')
+  const disabled = render()
+  assert.equal(disabled.localSearch, undefined)
+  assert.equal(disabled.copyright, undefined)
+  assert.equal(disabled.lightbox, 'null')
+  assert.equal(disabled.copy.success, label)
+  assert.equal(disabled.infinitegrid.js, './grid.js')
+
+  locals.theme.lightbox = 'fancybox'
+  locals.theme.search = { ...defaultTheme.search, use: 'local_search' }
+  locals.theme.copy = { enable: true, copyright: { enable: true, limit_count: 30 } }
+  const enabled = render()
+  assert.equal(enabled.lightbox, 'fancybox')
+  assert.equal(enabled.localSearch.path, '/blog/index.xml')
+  assert.equal(enabled.localSearch.pagination.hitsPerPage, defaultTheme.search.local_search.pagination.hitsPerPage)
+  assert.equal(enabled.copyright.languages.author, 'copy_copyright.author: ' + label)
+})
+
+test('page titles are safely serialized in inline JavaScript', () => {
+  const title = 'Windows C:\\Users\\\n</script><script>alert(1)</script>'
+  const config = renderConfig('config_site.pug', {
+    pageTitle: title,
+    theme: { code_blocks: { shrink: false } },
+    showAside: false,
+    page: {},
+    globalPageType: 'post'
+  }, 'GLOBAL_CONFIG_SITE')
   assert.equal(config.title, title)
+})
+
+test('page config respects front matter, hidden sidebars and encrypted content', () => {
+  const locals = {
+    theme: { ...defaultTheme, code_blocks: { shrink: true } },
+    page: { content: 'heading', highlight_shrink: false },
+    globalPageType: 'post',
+    showAside: true,
+    toc: content => content || ''
+  }
+  const render = () => renderConfig('config_site.pug', locals, 'GLOBAL_CONFIG_SITE')
+  assert.equal(render().isToc, true)
+  assert.equal(render().isHighlightShrink, false)
+  locals.page.toc = false
+  assert.equal(render().isToc, false)
+  locals.theme.code_blocks.shrink = 'none'
+  locals.globalPageType = 'page'
+  locals.page = { type: 'shuoshuo', toc: true, encrypt: true, highlight_shrink: true }
+  const encrypted = render()
+  assert.equal(encrypted.pageType, 'shuoshuo')
+  assert.equal(encrypted.isHighlightShrink, undefined)
+  assert.equal(encrypted.isToc, true)
+  locals.showAside = false
+  assert.equal(render().isToc, false)
 })
 
 test('scroll lock works without a traditional scrollbar and restores original styles', () => {

@@ -23,6 +23,7 @@
     "email": "my@crazywong.com"
   },
   "dependencies": {
+    "esbuild": "0.28.2",
     "hexo-renderer-pug": "^3.0.0",
     "hexo-renderer-stylus": "^3.0.1",
     "hexo-util": "^4.0.0",

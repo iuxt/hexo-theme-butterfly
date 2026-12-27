@@ -63,11 +63,13 @@ npm install hexo-theme-butterfly
 theme: butterfly
 ```
 
-2. **安裝依賴**: 如果您尚未安裝 pug 和 stylus 渲染器，請執行：
+2. 透過 Git 安裝時，請在部落格根目錄安裝範本渲染器和 JavaScript 打包工具。
 
 ```bash
-npm install hexo-renderer-pug hexo-renderer-stylus --save
+npm install hexo-renderer-pug hexo-renderer-stylus esbuild@0.28.2 --save
 ```
+
+[主題架構與維護說明](docs/architecture.md)
 
 ## ✨ 主題特色
 

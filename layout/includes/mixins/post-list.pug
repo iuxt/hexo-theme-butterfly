@@ -1,0 +1,12 @@
+include ./article-sort.pug
+include ./indexPostUI.pug
+
+mixin postList(type, ui)
+  if ui === 'index'
+    +indexPostUI
+  else
+    div(id=type)
+      .article-sort-title
+        block
+      +articleSort(page.posts)
+      include ../pagination.pug

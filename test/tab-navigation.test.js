@@ -1,12 +1,9 @@
 'use strict'
 
 const assert = require('node:assert/strict')
-const { readFileSync } = require('node:fs')
-const path = require('node:path')
 const test = require('node:test')
 const { JSDOM } = require('jsdom')
-
-const main = readFileSync(path.join(__dirname, '../source/js/main.js'), 'utf8')
+const buildMain = require('../lib/build-main')
 
 const tabs = (first, second) => `
   <div class="tabs">
@@ -19,6 +16,7 @@ const tabs = (first, second) => `
   </div>`
 
 async function article (t, hash = '') {
+  const main = await buildMain()
   const { window } = new JSDOM(`
     <div id="nav"><div id="blog-info"><a></a></div><div id="menus"></div></div>
     <div id="rightside"></div>
@@ -30,7 +28,12 @@ async function article (t, hash = '') {
       ${tabs('<h3 id="配置"></h3>', tabs('Other', '<h3 id="安装-Docker"></h3>'))}
       ${tabs('Unrelated', 'Other')}
     </article>`, { runScripts: 'outside-only', url: 'https://example.org/' + hash })
-  t.after(() => window.close())
+  const errors = []
+  window.addEventListener('error', event => errors.push(event.message))
+  t.after(() => {
+    window.close()
+    assert.deepEqual(errors, [])
+  })
   const { document } = window
   const active = () => [...document.querySelectorAll('.nav-tabs .active')].map(button => button.textContent)
   const scrolled = []
@@ -53,6 +56,19 @@ test('TOC reveals nested panels before measuring the heading and can switch back
   assert.deepEqual(scrolled, [
     ['安装-Docker', ['B', 'B', 'A'], false],
     ['配置', ['A', 'B', 'A'], false]
+  ])
+})
+
+test('refreshing decrypted content leaves only one listener per TOC and tab target', async t => {
+  const { window, document, scrolled } = await article(t)
+  for (let i = 0; i < 2; i++) window.dispatchEvent(new window.Event('hexo-blog-decrypt'))
+  document.querySelector('.toc-link span').click()
+  const top = document.querySelector('.tab-to-top')
+  top.innerHTML = '<button>Top</button>'
+  top.firstElementChild.click()
+  assert.deepEqual(scrolled, [
+    ['安装-Docker', ['B', 'B', 'A'], false],
+    ['', ['B', 'B', 'A'], false]
   ])
 })
 

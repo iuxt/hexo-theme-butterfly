@@ -63,11 +63,13 @@ npm install hexo-theme-butterfly
 theme: butterfly
 ```
 
-2. **Install Dependencies**: If you haven't installed pug and stylus renderers, please run:
+2. For a Git checkout, install the template renderers and JavaScript bundler in the blog root.
 
 ```bash
-npm install hexo-renderer-pug hexo-renderer-stylus --save
+npm install hexo-renderer-pug hexo-renderer-stylus esbuild@0.28.2 --save
 ```
+
+[Theme architecture and development guide (Chinese)](docs/architecture.md)
 
 ## ✨ Theme Features
 
