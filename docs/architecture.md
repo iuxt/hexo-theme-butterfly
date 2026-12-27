@@ -20,6 +20,8 @@
 
 `article.js` 在首次加载和 `hexo-blog-decrypt` 时处理正文。给正文添加交互时，事件监听器使用当前的 `signal`，观察器在信号中止时断开。对保留下来的节点，只创建一次工具栏、图片说明或表格容器。目录与网址锚点由 `headings.js` 处理，跳转前调用 `tabs.js` 展开嵌套标签页。瀑布流和图库通过 `grid.js` 共享 InfiniteGrid 的加载请求。
 
+头图预加载和页头样式共用 `getHeaderBackground()` 返回的图片地址。正文、图库和说说通过 `btf.loadLightbox()` 初始化图片预览。页面有可预览的图片或手写的图库链接时才加载 Fancybox。动态插入图片后可再次调用该方法，已有的请求和事件绑定会复用。
+
 ## 构建与验证
 
 在博客根目录安装依赖后，执行 `npm run server` 预览、`npm test` 跑回归测试、`npm run build` 生成站点。

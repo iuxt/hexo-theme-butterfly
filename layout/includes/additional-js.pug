@@ -2,9 +2,6 @@ div
   script(src=url_for(theme.asset.utils))
   script(src=url_for(theme.asset.main))
 
-  if theme.lightbox === 'fancybox'
-    script(src=url_for(theme.asset.fancybox))
-
   if loadSubJs
     include ./third-party/subtitle.pug
 

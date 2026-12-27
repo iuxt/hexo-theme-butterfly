@@ -120,16 +120,38 @@ hexo.extend.helper.register('findArchivesTitle', function (page, menu, date) {
   return loop(menu) || defaultTitle
 })
 
-hexo.extend.helper.register('getBgPath', function (path) {
-  if (!path) return ''
-
-  if (colorPattern.test(path)) {
-    return `background-color: ${path};`
-  } else if (absoluteUrlPattern.test(path) || relativeUrlPattern.test(path) || simpleFilePattern.test(path)) {
-    return `background-image: url(${this.url_for(path)});`
-  } else {
-    return `background: ${path};`
+function background (path, urlFor) {
+  if (!path) return { style: '' }
+  if (colorPattern.test(path)) return { style: `background-color: ${path};` }
+  if (absoluteUrlPattern.test(path) || relativeUrlPattern.test(path) || simpleFilePattern.test(path)) {
+    const image = urlFor(path)
+    return { image, style: `background-image: url(${image});` }
   }
+  return { style: `background: ${path};` }
+}
+
+hexo.extend.helper.register('getBgPath', function (path) {
+  return background(path, this.url_for).style
+})
+
+function headerImage (theme, page, pageType) {
+  if (theme.disable_top_img || page.top_img === false) return false
+
+  const fallback = image => image === false ? false : image || theme.default_top_img
+  switch (pageType) {
+    case 'post': return page.top_img || page.cover || theme.default_top_img
+    case 'home': return fallback(theme.index_img)
+    case 'archive': return fallback(theme.archive_img)
+    case 'tag': return theme.tag_per_img?.[page.tag] || fallback(theme.tag_img)
+    case 'category': return theme.category_per_img?.[page.category] || fallback(theme.category_img)
+    default: return page.top_img || theme.default_top_img
+  }
+}
+
+// Resolve the header once so the preload and the rendered background always agree.
+hexo.extend.helper.register('getHeaderBackground', function (pageType) {
+  const path = headerImage(this.theme, this.page, pageType)
+  return path === false ? false : background(path, this.url_for)
 })
 
 hexo.extend.helper.register('shuoshuoFN', (data, page) => {

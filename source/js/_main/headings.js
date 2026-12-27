@@ -50,11 +50,11 @@ function initToc (card, signal) {
   return { links, percentage, activate }
 }
 
-function currentHeading (article, top, toc) {
+function currentHeading (headings, top, toc) {
   if (top <= 0) return ''
   // Images, fonts, tabs and expanded code blocks can move headings at any time.
   let id = ''
-  for (const heading of article.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]')) {
+  for (const heading of headings) {
     if (!heading.getClientRects().length) continue
     if (heading.getBoundingClientRect().top > 80) break
     if (!toc || toc.links.has(heading.id)) id = heading.id
@@ -70,14 +70,18 @@ export function initHeadings (article, { isToc, isAnchor, showPercent }, signal)
   const card = isToc && document.getElementById('card-toc')
   if (!card && !isAnchor) return
   const toc = card && initToc(card, signal)
+  const headings = article.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]')
   let activeHeading = ''
 
   const update = btf.throttle(() => {
     if (signal.aborted) return
     const top = window.scrollY || document.documentElement.scrollTop
-    if (toc && showPercent) toc.percentage.textContent = btf.getScrollPercent(top, article)
+    const id = currentHeading(headings, top, toc)
+    if (toc && showPercent) {
+      const percent = String(btf.getScrollPercent(top, article))
+      if (toc.percentage.textContent !== percent) toc.percentage.textContent = percent
+    }
 
-    const id = currentHeading(article, top, toc)
     if (activeHeading === id) return
     activeHeading = id
     if (isAnchor) btf.updateAnchor(id ? '#' + encodeURIComponent(id) : '')

@@ -234,8 +234,8 @@ test('Fancybox is the only restored lightbox provider', () => {
 
   assert.match(plugins, /^fancybox:\r?\n\s+name: '@fancyapps\/ui'\r?\n\s+file: dist\/fancybox\/fancybox\.umd\.js\r?\n\s+version: 6\.1\.9\r?\n\s+other_name: fancyapps-ui$/m)
   assert.match(plugins, /^fancybox_css:\r?\n\s+name: '@fancyapps\/ui'\r?\n\s+file: dist\/fancybox\/fancybox\.css\r?\n\s+version: 6\.1\.9\r?\n\s+other_name: fancyapps-ui$/m)
-  assert.match(head, /if theme\.lightbox === 'fancybox'[\s\S]*theme\.asset\.fancybox_css/)
-  assert.match(scripts, /if theme\.lightbox === 'fancybox'[\s\S]*theme\.asset\.fancybox/)
+  assert.doesNotMatch(head, /theme\.asset\.fancybox_css/)
+  assert.doesNotMatch(scripts, /theme\.asset\.fancybox/)
   assert.match(styles, /\.fancybox__toolbar__column\.is-middle/)
 
   const lightboxSurface = [themeConfig, defaults, plugins, browserConfig, head, scripts, styles].join('\n')
@@ -252,12 +252,11 @@ test('Fancybox keeps opt-outs and the dynamic shuoshuo integration', async () =>
 
   assert.match(utils, /loadLightbox: elements =>/)
   assert.match(utils, /GLOBAL_CONFIG\.lightbox !== 'fancybox'/)
-  assert.match(utils, /typeof Fancybox === 'undefined'/)
   assert.match(utils, /image\.closest\('a'\)/)
   assert.match(utils, /image\.classList\.contains\('no-lightbox'\)/)
   assert.match(utils, /image\.dataset\.lazySrc \|\| image\.src/)
   assert.match(utils, /'data-fancybox': 'gallery'/)
-  assert.match(utils, /Fancybox\.bind\('\[data-fancybox="gallery"\]'/)
+  assert.match(utils, /Fancybox\.bind\(gallerySelector/)
   assert.match(utils, /window\.fancyboxRun = true/)
 
   assert.match(shuoshuo, /container\.innerHTML = content[\s\S]*btf\.loadLightbox\(document\.querySelectorAll\('#article-container img:not\(\.no-lightbox\)'\)\)/)

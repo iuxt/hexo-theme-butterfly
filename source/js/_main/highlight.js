@@ -39,37 +39,40 @@ function showCopyNotice (ele, text) {
   }, 800)
 }
 
-// 獲取隱藏狀態下元素的真實高度
-function getActualHeight (item) {
-  if (item.offsetHeight > 0) return item.offsetHeight
-  const hiddenElements = new Map()
+function findTallBlocks (blocks, limit) {
+  const tall = new Set()
+  const hidden = []
+  for (const block of blocks) {
+    const height = block.offsetHeight
+    if (height > limit) tall.add(block)
+    else if (!height) hidden.push(block)
+  }
+  if (!hidden.length) return tall
 
-  const fix = () => {
-    let current = item
-    while (current !== document.body && current != null) {
-      if (window.getComputedStyle(current).display === 'none') {
-        hiddenElements.set(current, current.getAttribute('style') || '')
-      }
-      current = current.parentNode
+  // Reveal each hidden tab only once, even if it contains multiple code blocks.
+  const styles = new Map()
+  for (const block of hidden) {
+    for (let el = block; el && el !== document.body; el = el.parentElement) {
+      if (styles.has(el)) break
+      if (window.getComputedStyle(el).display === 'none') styles.set(el, el.getAttribute('style'))
     }
-
-    const style = 'visibility: hidden !important; display: block !important;'
-    hiddenElements.forEach((originalStyle, elem) => {
-      elem.setAttribute('style', originalStyle ? originalStyle + ';' + style : style)
-    })
   }
 
-  const restore = () => {
-    hiddenElements.forEach((originalStyle, elem) => {
-      if (originalStyle === '') elem.removeAttribute('style')
-      else elem.setAttribute('style', originalStyle)
-    })
+  try {
+    for (const el of styles.keys()) {
+      el.style.setProperty('visibility', 'hidden', 'important')
+      el.style.setProperty('display', 'block', 'important')
+    }
+    for (const block of hidden) {
+      if (block.offsetHeight > limit) tall.add(block)
+    }
+  } finally {
+    for (const [el, style] of styles) {
+      if (style === null) el.removeAttribute('style')
+      else el.setAttribute('style', style)
+    }
   }
-
-  fix()
-  const height = item.offsetHeight
-  restore()
-  return height
+  return tall
 }
 
 async function copyCode (button, selector, messages) {
@@ -137,11 +140,17 @@ export function initCodeBlocks (options, shrink, messages) {
     ? document.querySelectorAll('figure.highlight')
     : Array.from(document.querySelectorAll('code[class*="language-"]'), code => code.parentElement)
 
+  const pending = []
   for (const block of blocks) {
     if (processedBlocks.has(block)) continue
     processedBlocks.add(block)
     if (!isHighlightJs) btf.wrap(block, 'figure', { class: 'highlight default' })
+    pending.push(block)
+  }
 
+  // Inserting each toolbar invalidates layout. Finish measuring all blocks first.
+  const tall = highlightHeightLimit ? findTallBlocks(pending, highlightHeightLimit + 30) : null
+  for (const block of pending) {
     const fragment = document.createDocumentFragment()
     if (showTools) {
       const language = isHighlightJs
@@ -150,7 +159,7 @@ export function initCodeBlocks (options, shrink, messages) {
       fragment.appendChild(createToolbar(options, shrink, messages, language))
     }
 
-    if (highlightHeightLimit && getActualHeight(block) > highlightHeightLimit + 30) {
+    if (tall?.has(block)) {
       const expand = document.createElement('div')
       expand.className = 'code-expand-btn'
       expand.innerHTML = '<i class="fas fa-angle-double-down"></i>'

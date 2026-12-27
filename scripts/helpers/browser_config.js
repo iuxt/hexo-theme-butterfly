@@ -69,6 +69,10 @@ hexo.extend.helper.register('getBrowserConfig', function () {
     },
     copyright: copyrightConfig(this),
     lightbox: theme.lightbox || 'null',
+    fancybox: theme.lightbox === 'fancybox' ? {
+      js: this.url_for(theme.asset.fancybox),
+      css: this.url_for(theme.asset.fancybox_css)
+    } : undefined,
     infinitegrid: {
       js: this.url_for(theme.asset.egjs_infinitegrid),
       buttonText: _p('load_more')

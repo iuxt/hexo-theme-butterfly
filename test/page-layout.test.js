@@ -23,7 +23,8 @@ for (const type of ['archive', 'category', 'tag']) {
     theme.aside.display[type] = false
     const locals = {
       page, theme, config: { pretty_urls: {} },
-      getPageType: () => type, getArchiveLength: () => posts.length, findArchivesTitle: empty,
+      getPageType: () => type, getHeaderBackground: () => false,
+      getArchiveLength: () => posts.length, findArchivesTitle: empty,
       getBrowserPageConfig (title, pageType, showAside) {
         assert.equal(showAside, theme.aside.display[pageType])
         return { isToc: false }
@@ -40,11 +41,15 @@ for (const type of ['archive', 'category', 'tag']) {
     assert.equal(html.match(/id="pagination"/g).length, 1)
     assert.doesNotMatch(html, /id="(?:aside-content|hide-aside-btn|mobile-toc-button)"/)
     assert.equal(page.aside, true)
+    assert.doesNotMatch(html, /as="image"/)
 
     if (type === 'archive') return
     theme[`${type}_ui`] = 'index'
     theme.aside.display[type] = true
+    locals.getHeaderBackground = () => ({ image: '/cover.jpg', style: 'background-image: url(/cover.jpg);' })
     const cards = render(locals)
+    assert.ok(cards.includes('<link rel="preload" as="image" href="/cover.jpg" fetchpriority="high">'))
+    assert.ok(cards.includes('style="background-image: url(/cover.jpg);"'))
     assert.match(cards, /id="recent-posts"/)
     assert.doesNotMatch(cards, /article-sort-title/)
     assert.equal(cards.match(/id="pagination"/g).length, 1)

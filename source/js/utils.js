@@ -6,6 +6,43 @@
     animationEndHandlers.delete(ele)
   }
 
+  const gallerySelector = '[data-fancybox="gallery"]'
+  let fancyboxRequest
+
+  function bindFancybox () {
+    Fancybox.bind(gallerySelector, {
+      Hash: false,
+      Carousel: {
+        transition: 'slide',
+        Thumbs: {
+          showOnStart: false
+        },
+        Toolbar: {
+          display: {
+            left: ['counter'],
+            middle: [
+              'zoomIn',
+              'zoomOut',
+              'toggle1to1',
+              'rotateCCW',
+              'rotateCW',
+              'flipX',
+              'flipY',
+              'reset'
+            ],
+            right: ['autoplay', 'thumbs', 'close']
+          }
+        },
+        Zoomable: {
+          Panzoom: {
+            maxScale: 4
+          }
+        }
+      }
+    })
+    window.fancyboxRun = true
+  }
+
   const btfFn = {
     debounce: (func, wait = 0, immediate = false) => {
       let timeout
@@ -243,7 +280,7 @@
     getEleTop: ele => ele.getBoundingClientRect().top + window.scrollY,
 
     loadLightbox: elements => {
-      if (GLOBAL_CONFIG.lightbox !== 'fancybox' || typeof Fancybox === 'undefined') return
+      if (GLOBAL_CONFIG.lightbox !== 'fancybox') return
 
       elements.forEach(image => {
         if (image.closest('a') || image.classList.contains('no-lightbox')) return
@@ -258,39 +295,17 @@
         })
       })
 
-      if (window.fancyboxRun) return
+      if (window.fancyboxRun || fancyboxRequest) return fancyboxRequest
+      if (typeof Fancybox !== 'undefined') return bindFancybox()
+      if (!document.querySelector(gallerySelector)) return
 
-      Fancybox.bind('[data-fancybox="gallery"]', {
-        Hash: false,
-        Carousel: {
-          transition: 'slide',
-          Thumbs: {
-            showOnStart: false
-          },
-          Toolbar: {
-            display: {
-              left: ['counter'],
-              middle: [
-                'zoomIn',
-                'zoomOut',
-                'toggle1to1',
-                'rotateCCW',
-                'rotateCW',
-                'flipX',
-                'flipY',
-                'reset'
-              ],
-              right: ['autoplay', 'thumbs', 'close']
-            }
-          },
-          Zoomable: {
-            Panzoom: {
-              maxScale: 4
-            }
-          }
-        }
-      })
-      window.fancyboxRun = true
+      // Article, gallery and decrypted images share a delegated binding.
+      // The links still open the originals if either asset fails to load.
+      const { js, css } = GLOBAL_CONFIG.fancybox
+      fancyboxRequest = Promise.all([btf.getScript(js), btf.getCSS(css)])
+        .then(bindFancybox)
+        .catch(error => console.error('Failed to load Fancybox:', error))
+      return fancyboxRequest
     },
 
     setLoading: {

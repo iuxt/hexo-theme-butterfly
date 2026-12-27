@@ -40,6 +40,9 @@ link(rel="canonical" href=urlNoIndex(null,config.pretty_urls.trailing_index,conf
 //- 預解析
 !=partial('includes/head/preconnect', {}, {cache: true})
 
+if top_img && top_img.image
+  link(rel='preload' as='image' href=top_img.image fetchpriority='high')
+
 //- PWA
 if (theme.pwa && theme.pwa.enable)
   !=partial('includes/head/pwa', {}, {cache: true})
@@ -47,9 +50,6 @@ if (theme.pwa && theme.pwa.enable)
 //- main css
 link(rel='stylesheet', href=url_for(theme.asset.main_css))
 link(rel='stylesheet', href=url_for(theme.asset.fontawesome))
-
-if theme.lightbox === 'fancybox'
-  link(rel='stylesheet' href=url_for(theme.asset.fancybox_css) media="print" onload="this.media='all'")
 
 !=fragment_cache('injectHeadJs', function(){return inject_head_js()})
 

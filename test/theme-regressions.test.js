@@ -44,8 +44,24 @@ test('system dark mode changes use the actual media event', () => {
 })
 
 const browserHelpers = helpers('scripts/helpers/browser_config.js')
-const { safeJSON } = helpers('scripts/helpers/page.js')
+const { safeJSON, getHeaderBackground } = helpers('scripts/helpers/page.js')
 const defaultTheme = require('../scripts/common/default_config.js')
+
+test('only image headers expose a preload URL, respecting page and theme overrides', () => {
+  const theme = { default_top_img: 'default.svg', index_img: 'home.jpg', tag_per_img: { JS: 'js.png' } }
+  const header = (type, page = {}) => getHeaderBackground.call({ theme, page, url_for: path => '/blog/' + path }, type)
+  assert.equal(header('home').image, '/blog/home.jpg')
+  assert.equal(header('tag', { tag: 'JS' }).image, '/blog/js.png')
+  assert.equal(header('post', { cover: 'cover.jpg' }).style, 'background-image: url(/blog/cover.jpg);')
+  assert.equal(header('post', { cover: false }).image, '/blog/default.svg')
+  assert.equal(header('post', { top_img: false }), false)
+  assert.equal(header('post', { top_img: '#fff' }).image, undefined)
+  assert.equal(header('page', { top_img: 'linear-gradient(red, blue)' }).image, undefined)
+  theme.archive_img = false
+  assert.equal(header('archive'), false)
+  theme.disable_top_img = true
+  assert.equal(header('home'), false)
+})
 
 function renderConfig (template, locals, variable) {
   const html = pug.renderFile(path.join(root, 'layout/includes/head', template), {
@@ -61,7 +77,7 @@ function renderConfig (template, locals, variable) {
 test('browser config preserves translations, local URLs and optional features', () => {
   const label = "It's ready\n</script>"
   const locals = {
-    theme: { ...defaultTheme, asset: { egjs_infinitegrid: 'grid.js' } },
+    theme: { ...defaultTheme, asset: { egjs_infinitegrid: 'grid.js', fancybox: 'box.js', fancybox_css: 'box.css' } },
     config: { root: '/blog/', search: { path: 'index.xml' }, author: label, title: 'Blog' },
     _p: key => key === 'copy.success' ? label : key,
     url_for: (file, options) => options?.relative === false ? '/blog/' + file : './' + file
@@ -71,6 +87,7 @@ test('browser config preserves translations, local URLs and optional features', 
   assert.equal(disabled.localSearch, undefined)
   assert.equal(disabled.copyright, undefined)
   assert.equal(disabled.lightbox, 'null')
+  assert.equal(disabled.fancybox, undefined)
   assert.equal(disabled.copy.success, label)
   assert.equal(disabled.infinitegrid.js, './grid.js')
 
@@ -79,6 +96,8 @@ test('browser config preserves translations, local URLs and optional features', 
   locals.theme.copy = { enable: true, copyright: { enable: true, limit_count: 30 } }
   const enabled = render()
   assert.equal(enabled.lightbox, 'fancybox')
+  assert.equal(enabled.fancybox.js, './box.js')
+  assert.equal(enabled.fancybox.css, './box.css')
   assert.equal(enabled.localSearch.path, '/blog/index.xml')
   assert.equal(enabled.localSearch.pagination.hitsPerPage, defaultTheme.search.local_search.pagination.hitsPerPage)
   assert.equal(enabled.copyright.languages.author, 'copy_copyright.author: ' + label)

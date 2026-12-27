@@ -1,5 +1,7 @@
 -
   const globalPageType = getPageType(page, is_home)
+  const top_img = getHeaderBackground(globalPageType)
+  const bg_img = top_img ? top_img.style : ''
   const htmlClassHideAside = theme.aside.enable && theme.aside.hide ? 'hide-aside' : ''
   const pageAside = ['archive', 'category', 'tag'].includes(globalPageType)
     ? theme.aside.display[globalPageType]
